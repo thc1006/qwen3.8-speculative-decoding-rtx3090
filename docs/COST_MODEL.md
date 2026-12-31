@@ -23,7 +23,7 @@ units of a plain decode step, as `speedup = mean_len / k` with `k(w) = k0 + c*(w
   accepted per target pass rises from 2.3 to 3.3 but falls far below a dotted line showing
   growth in proportion to width. Middle: the cost of one target pass rises with width, with the
   chord c equal to 0.2829 for draft-mtp and 0.2784 for draft-dflash over these five arms; the
-  completed ladder supersedes both at 0.2904 and 0.2481, and k(w) is concave rather than a
+  completed ladder supersedes both at 0.2904 and 0.2559, and k(w) is concave rather than a
   line. Bottom: speedup, the ratio of the two, falls from 1.60 to 1.23 across the widths
   measured here." src="../analysis/plot_cost_model.png">
 </picture>
@@ -33,7 +33,7 @@ units of a plain decode step, as `speedup = mean_len / k` with `k(w) = k0 + c*(w
 | A | `draft-mtp` | 3, 4, 6 | 0.8937 | **0.2829** | 0.9998 |
 | A | `draft-dflash` | 5, 8 | 0.7825 | **0.2784** | (2 points, so r^2 is arithmetic) |
 | n-max | `draft-mtp` | 2, 3, 4, 5, 6, 7, 8 | 0.8888 | **0.2904** | 0.9958 |
-| n-max | `draft-dflash` | 3, 5, 7 | 0.9443 | **0.2481** | 0.9947 |
+| n-max | `draft-dflash` | 3, 5, 7, 8 | 0.9200 | **0.2559** | 0.9962 |
 
 Phase A fitted three MTP widths and two DFlash2 widths; two points make an r^2 of 1 arithmetic
 rather than evidence, which is why `phase_nmax` runs the full ladder. On seven MTP widths the line
@@ -42,43 +42,38 @@ holds at r^2 = 0.9958 with five residual degrees of freedom.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../analysis/plot_dispatch_boundary_dark.png">
   <img alt="The cost of one verification step against verification width, from the n-max
-  ladder. Widths 2 through 8 for draft-mtp and 3, 5 and 7 for draft-dflash rise on a straight
-  line, with c equal to 0.2904 at r-squared 0.9958 and 0.2481 at 0.9947. A vertical line marks
+  ladder. Widths 2 through 8 for draft-mtp and 3, 5, 7 and 8 for draft-dflash rise on a straight
+  line, with c equal to 0.2904 at r-squared 0.9958 and 0.2559 at 0.9962. A vertical line marks
   MMVQ_MAX_BATCH_SIZE at 8. Width 9 sits past it with an open marker, 26 percent below the line
-  for draft-mtp and 7 percent below for draft-dflash."
+  for draft-mtp."
   src="../analysis/plot_dispatch_boundary.png">
 </picture>
 
 The two fits stop at width 8 deliberately. `MMVQ_MAX_BATCH_SIZE` is 8, so a wider verification
-batch never reaches that kernel at all: at width 9 `k` sits **26 % below** what the MMVQ line
-predicts for MTP and 6.7 % below for DFlash2, and throughput jumps back from +9.1 % at width 8 to
-+39.1 % at width 9. Fitting one line across the boundary drags the MTP coefficient from 0.2904
-to **0.2210** and the fit from 0.9958 to **0.8316**. Those two used to read 0.2215 and 0.8304,
-which belong to the vintage where the on-path fit was 0.2915 and 0.9959: the on-path pair was
-updated to the completed ladder and the across-boundary pair was not.
+batch never reaches that kernel at all: at width 9 MTP's `k` sits **26 % below** what its MMVQ
+line predicts, and its throughput jumps back from +9.1 % at width 8 to +39.1 % at width 9. Fitting
+one line across the boundary drags the MTP coefficient from 0.2904 to **0.2210** and the fit from
+0.9958 to **0.8316**. Those two used to read 0.2215 and 0.8304, which belong to the vintage where
+the on-path fit was 0.2915 and 0.9959: the on-path pair was updated to the completed ladder and the
+across-boundary pair was not.
 
 The same boundary shows up a third way: two unrelated drafters that share only the verification
-width agree on the fork position for 25 of 25 prompts at widths 3, 5 and 7. At width 9 they agree
-on only 8 of 25, and that is not the control failing: they never verified at the same width there.
+width agree on the fork position for 25 of 25 prompts at widths 3, 5, 7 and 8.
 
-`n_max` is what was asked for, and the width verified is one plus what the drafter actually
-proposed. DFlash2 delivers 87 % of its budget at `n_max` 8 and MTP 99 %, so they run at 7.94 and
-8.93 columns, one inside `MMVQ_MAX_BATCH_SIZE` and one past it -- though 7.94 is a lower bound
-rather than a measurement, so `dflash2-n8` brackets [7.94, 9.00] across the limit and the counters
-do not decide which kernel it took. The fit treats it as off-path, on the requested 9, and says
-so.
-
-The size of the deviation is the circumstantial argument for the other reading: `mtp-n8`, whose
-bracket does not straddle, sits 26 % off its line and `dflash2-n8` sits 6.7 % off, which is the
-scale of a residual rather than of a kernel change. At widths 3, 5 and 7 the two match to 0.00
-columns. `harness/width_groups.py` now computes effective width per arm and refuses to score a
-pair that differ by more than a quarter column.
+`n_max` is what was asked for. MTP fills 99 % of 8 and verifies 8.93 columns, past
+`MMVQ_MAX_BATCH_SIZE`. DFlash2 was also asked for 8 and ran 7: its trained block holds 8 tokens,
+the server cut the request and said so in its log (`results/server_logs/pass0*_dflash2-n8.log`),
+and its 75 records repeat Phase A's `dflash2-n7` outputs and draft counts on those prompts. So that
+arm verifies 8 columns, 7.94 of them filled, inside the kernel, and the fit counts it there
+(Correction 71). At widths 3, 5, 7 and 8 the two drafters match to 0.00 columns.
+`harness/width_groups.py` computes effective width per arm and refuses to score a pair that differ
+by more than a quarter column.
 
 ## Why the two coefficients differ, after two wrong answers
 
 **`c` does not agree between the two methods, and it took two wrong answers to get there.** The
-point estimates are 0.2481 for `draft-dflash` over widths 3, 5 and 7 and 0.2904 for `draft-mtp`
-over 2 to 8.
+point estimates are 0.2559 for `draft-dflash` over widths 3, 5, 7 and 8 and 0.2904 for
+`draft-mtp` over 2 to 8.
 
 The first reading paired the two fits on prompts and reported -0.0424 [-0.0434, -0.0413] as
 clearing zero. The second called that interval the wrong tool -- it redraws prompts and never asks
@@ -86,23 +81,21 @@ whether a line is the right shape -- took each fit's residual across widths as a
 its slope, added the two in quadrature, and withdrew the difference as unresolved at 2.1 combined
 standard errors. Both are wrong, in opposite directions, and for related reasons.
 
-**A slope here is a chord.** `k(w)` is curved, so a slope fitted over widths 3 to 7 and one fitted
+**A slope here is a chord.** `k(w)` is curved, so a slope fitted over widths 3 to 8 and one fitted
 over 2 to 8 are chords of different arcs and are not estimates of the same quantity. Matched on the
-widths both cover, `c` is **0.2954 against 0.2481** and the difference is
-**-0.0473 [-0.0489, -0.0456]** -- **11.6 % larger** than the -0.0424 first reported. Phase A is the
+widths both cover, 3, 5, 7 and 8, `c` is **0.3027 against 0.2559** and the difference is
+**-0.0468 [-0.0480, -0.0456]**. Before DFlash2's width-8 point was counted the match was on 3, 5
+and 7, at 0.2954 against 0.2481 (Correction 71). Phase A is the
 sharper case: it fits DFlash2 on {5, 8} and MTP on {3, 4, 6}, which share no width at all, so its
 "the two agree to 1.7 %" compared chords of disjoint arcs. That comparison is now refused rather
 than printed.
 
-**The curvature is shared, so it cancels.** Over widths 3, 5 and 7 the two arms' residuals are
-`+0.0209, -0.0418, +0.0209` and `+0.0210, -0.0420, +0.0210` -- the same numbers. Two reasons they
-had to look alike: with three equally spaced points the residual vector is forced to be
-proportional to `[1, -2, 1]`, since it must be orthogonal to the constant and linear directions, so
-only its magnitude carries information; and the magnitudes agree to 0.5 %. Treating that as
-independent noise on each fit and adding it in quadrature inflates the bound on a *difference* by
-more than an order of magnitude. Take the difference first: the two `k(w)` curves differ by a
-straight line to within 2.4e-4, and the slope of that difference is 456 standard errors from zero
-against a two-sided 95 % point of 12.71 at one degree of freedom.
+**The curvature is shared, so most of it cancels.** Over widths 3, 5, 7 and 8 the two arms'
+residuals are `+0.0296, -0.0487, -0.0017, +0.0209` for DFlash2 and `+0.0292, -0.0485, -0.0002,
++0.0196` for MTP. Treating them as independent noise on each fit and adding in quadrature inflates
+the bound on a *difference*. Take the difference first: the two `k(w)` curves differ by a straight
+line to within 1.5e-3, and the slope of that difference is 123 standard errors from zero against a
+two-sided 95 % point of 4.30 at two degrees of freedom.
 
 So the comparison now restricts both fits to the shared widths, uses the prompt bootstrap for
 sampling uncertainty, and checks shape on the difference rather than on each fit. Where the
@@ -186,8 +179,8 @@ They are right-censored rather than identical -- at a 400-token cap nothing reac
 happens after the cap is unobserved -- but the fit only ever uses the measured span, so for this
 argument the distinction does not bite.
 
-Fitting on those alone gives **0.2898 against 0.2904 for `draft-mtp` and 0.2476 against 0.2481 for
-`draft-dflash`**, a gap of 0.2 % in both. Divergence does not move the coefficient here.
+Fitting on those alone gives **0.2898 against 0.2904 for `draft-mtp` and 0.2551 against 0.2559 for
+`draft-dflash`**, gaps of 0.2 % and 0.3 %. Divergence does not move the coefficient here.
 `cost_model.py` prints this comparison on every run rather than leaving it as a one-off.
 
 ## The best tested setting, and why the intervals do not settle it
@@ -219,8 +212,8 @@ the completed ladder goes shallower still: n-max 2 at 1.537x.
 
 The model says both can be true, and says what would have to differ. For width 8 to beat width 5
 on this measured acceptance curve, `c` would have to be below **0.0543**. Phase A's two DFlash2
-points give 0.2784, 5.1 times too large; the completed ladder gives 0.2481 over widths 3, 5 and 7,
-4.6 times too large. Either way the shallower setting wins by a wide margin.
+points give 0.2784, 5.1 times too large; the completed ladder gives 0.2559 over widths 3, 5, 7 and 8,
+4.7 times too large. Either way the shallower setting wins by a wide margin.
 
 Phase R2 shows what `c` responds to: over the tested GA102 clock ranges the baseline responds to
 core clock with an elasticity of 0.27 while the speculative arms sit at 0.76-0.81. That is
@@ -309,8 +302,8 @@ silently wrong:
   n = 25 -- suppressed the finding entirely.
 * **`w` is not `n_max`.** The server reuses a surviving draft tail instead of re-drafting
   (`tools/server/server-context.cpp:2893`), so a cycle can cost a forward pass and generate
-  nothing. On the MTP and DFlash arms the realised `w` sits within 1.1 % of `n_max` and the
-  distinction is immaterial; on `dflash2-n8` it is 6.94 against 8, and on the 0.8B `draft-simple`
+  nothing. On the MTP and DFlash arms the realised `w` sits within 1.1 % of the `n_max` that
+  ran, 7 for `dflash2-n8`, and the distinction is immaterial; on the 0.8B `draft-simple`
   arms it is **4.20 against 8** and **varies with acceptance at r = +0.94**. There the regressor
   is inside the response. The induced bias is positive in the slope and therefore negative in
   `r` -- which is the direction of this section's own conclusion, so those arms are reported and

@@ -29,6 +29,7 @@ import os as _os
 import sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import quality  # noqa: E402
+import speclen  # noqa: E402
 import truncation_audit as TA  # noqa: E402
 
 
@@ -37,15 +38,12 @@ def load(path: Path) -> dict:
 
 
 def _width(arms: dict, arm: str) -> int:
-    """Verification width, n_max + 1, from the arm's own recorded flags."""
-    ea = (arms.get(arm) or {}).get("extra_args") or []
-    for i, t in enumerate(ea):
-        if t == "--spec-draft-n-max" and i + 1 < len(ea):
-            try:
-                return int(ea[i + 1]) + 1
-            except ValueError:
-                return 1
-    return 1
+    """Verification width, one plus the n-max the server ran with, from the arm's own flags."""
+    try:
+        n = speclen.n_max_run((arms.get(arm) or {}).get("extra_args"))
+    except (ValueError, IndexError):
+        return 1
+    return 1 if n is None else n + 1
 
 
 def _family(arms: dict, arm: str) -> str:
@@ -365,10 +363,7 @@ def group_stability(result: dict) -> None:
     print("\n--- 4. does the partition track n-max or the drafter? ---")
     meta = result.get("arms", {})
     def nmax(a: str):
-        args = meta.get(a, {}).get("extra_args", [])
-        if "--spec-draft-n-max" in args:
-            return int(args[args.index("--spec-draft-n-max") + 1])
-        return None
+        return speclen.n_max_run(meta.get(a, {}).get("extra_args", []))
     def drafter(a: str):
         args = meta.get(a, {}).get("extra_args", [])
         if "--spec-type" in args:

@@ -55,39 +55,32 @@ boundary co-occurs with the CUDA `calc_nwarps` table switching `ncols_dst` from 
 
 Two things qualify that, and both were found by this repo looking for them.
 
-## The warp-count intervention, and why it is a null
+## The warp-count intervention
 
-**The intervention does not support the warp count as the cause.** Three builds of the same
-revision, differing only in that table, were pre-registered with their outcomes written down
-first. The forced-up build passes every validity gate - the greedy baseline is byte-identical
-across builds on 25 of 25 prompts, the widths it did not touch are identical on 50 of 50, the
-widths it did touch differ on 60 of 75, and disassembly confirms the edit changed exactly the
-kernels it should and no others. But of the 18 prompts that can discriminate, the registered
-prediction that widths 5, 6 and 8 adopt the `{3,4}` fork positions held on **3**. The forced-down
-direction was void on its first attempt for a reason worth stating: its table row included width
-1, and a drafter decodes one token at a time, so it perturbed every arm through its drafter.
+**The intervention has not settled whether the warp count is the cause.** Three builds of the same
+revision, differing only in that table, were pre-registered with their outcomes written down first,
+and each was run before the next was built, on the A6000 and on a 3090. The forced-up build passes
+every validity gate on both: the greedy baseline is byte-identical across builds on 25 of 25
+prompts, the widths it did not touch are identical on 50 of 50, the widths it did touch differ on
+60 of 75 (A6000) and 63 of 75 (3090), and disassembly confirms the edit changed exactly the kernels
+it should and no others. But the registered prediction, that widths 5, 6 and 8 adopt the `{3,4}`
+fork positions, held on only **3** of 18 informative prompts on the A6000 and 4 of 14 on the 3090.
 
-That set has since been replaced by four builds from a single cmake configure, which is what the
-first attempt lacked: its control had been built under a different configure, and a reconfigure
-regenerates `flags.make` and recompiles every `ggml-base` source, which is enough to move a
-width-1 greedy baseline that shares byte-identical kernel machine code. The fourth build is a
-second stock one, and it is the control the first set never had. **control and control2 agree on
-0 of 6202 SASS kernels differing and on 150 of 150 outputs byte for byte**, so the build is
-deterministic and a difference from a forced build is the table.
+The forced-down direction was void on its first attempt for a reason worth stating: its table row
+included width 1, and a drafter decodes one token at a time, so it perturbed every arm through its
+drafter.
 
-The result is a null, and a clean one. Disassembly shows the edit reached the machine code and
-only there: forced-up differs from control in 92 of 6202 kernels, all `mul_mat_vec_q`, at template
-widths 5 to 8; forced-down2 in 46, at 3 and 4. `ggml_cuda_should_use_mmvq` falls through to
-`ne11 <= MMVQ_MAX_BATCH_SIZE` on Ampere for every quantized type, so those kernels are the ones
-that run. `test-backend-ops perf` puts the effect on the kernel at **+13.6 % at width 5 and
-+26.7 % at width 8**, against a rebuild noise floor of 0.17 %. And the output does not move: **0
-of 75 records differ for forced-up, 0 of 50 for forced-down2**.
+A second set, four builds from a single cmake configure with a second stock build as its control,
+was run after all four were built. llama.cpp's binaries carry an absolute RUNPATH into their build
+tree, so all four runs loaded the last build, stock, and their identical outputs say nothing about
+the warp count (Correction 70). What that set does show is on the kernel: disassembly puts the edit
+in 92 of 6202 kernels for forced-up and 46 for forced-down2, all `mul_mat_vec_q` at the edited
+widths, and `test-backend-ops perf`, run on each build's files, puts forced-up at **+13.6 % at
+width 5 and +26.7 % at width 8** against a rebuild noise floor of 0.17 %.
 
-So the warp count changes this kernel a great deal and changes no output byte. A fork position is
-a property of the text, and a mechanism that cannot change the text cannot change where two texts
-diverge. **The warp count is out as the cause**, on those grounds rather than on a measured
-absence, and the co-occurrence above is reported as co-occurrence. What else changes at that width
-is open.
+So the warp count changes this kernel's runtime and changes output at the widths it is edited for.
+Whether it decides where two texts diverge is open, and the co-occurrence above is reported as
+co-occurrence.
 
 ## Censoring, and what the 1600-token cap settled
 

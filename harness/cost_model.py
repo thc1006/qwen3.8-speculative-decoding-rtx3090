@@ -342,10 +342,7 @@ def delta_c_ci(ga: list[dict], on_a: list[int], gb: list[dict], on_b: list[int],
 
 
 def _n_max(meta: dict) -> int | None:
-    args = meta.get("extra_args", [])
-    if "--spec-draft-n-max" in args:
-        return int(args[args.index("--spec-draft-n-max") + 1])
-    return None
+    return speclen.n_max_run(meta.get("extra_args", []))
 
 
 def _spec_type(meta: dict) -> str:
@@ -756,9 +753,8 @@ def report(result: dict) -> None:
         # Those four numbers were 0.2915, 0.2215, 0.9959 and 0.8304 until 2026-09-01, from the
         # fit vintage the completed ladder superseded.
         # The MMVQ side is decided by the width the KERNEL sees, which is bracketed rather than
-        # known. `dflash2-n8` brackets [7.94, 9.00] across a limit of 8: the fit had been calling
-        # it off-path on the nominal 9 while docs/COST_MODEL.md called it on-path on the realised
-        # 7.94, from the same data. Neither is wrong; the data does not decide it.
+        # known. `dflash2-n8` once read as [7.94, 9.00], straddling the limit; it ran n-max 7
+        # (Correction 71), so its width is 8 and inside.
         lo_of: dict[int, float] = {}
         for r in g:
             lo_of.setdefault(r["width"], []).append(r["width_lo"])
@@ -1067,9 +1063,8 @@ def report(result: dict) -> None:
         e["acc"] = e["accepted"] / e["drafted"] if e["drafted"] else None
         e["speedup"] = statistics.fmean(e["sp"])
         # Effective verification width, one plus what the drafter actually proposed. `n_max` is
-        # what was asked for. Two arms at the same n_max can verify at different widths -- on
-        # phase_nmax DFlash2 fills 87 % of an n_max of 8 and MTP fills 99 %, so they run at 7.94
-        # and 8.93 columns, one inside MMVQ_MAX_BATCH_SIZE and one past it.
+        # what was asked for, and a drafter that does not fill its budget verifies narrower than
+        # it.
         e["width_eff"] = statistics.fmean(e["dpf"]) + 1 if e.get("dpf") else None
 
     TOL = 0.02      # 2 acceptance points; the pairs this finds are inside 0.1

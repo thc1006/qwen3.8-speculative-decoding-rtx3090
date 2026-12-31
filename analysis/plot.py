@@ -486,7 +486,7 @@ def fig_cost_model(result):
                "rather than fitted. Phase A tests draft-dflash at w = 5 and 8 only, so its best "
                "point here is the better of two. The completed n-max ladder supersedes both "
                "coefficients and both optima: it fits c = 0.2904 for draft-mtp over widths 2-8 and "
-               "c = 0.2481 for draft-dflash over 3, 5 and 7, and puts the best width at 3 for both "
+               "c = 0.2559 for draft-dflash over 3, 5, 7 and 8, and puts the best width at 3 for both "
                "methods. The dispatch-boundary figure shows that fit. The two series also run on "
                "different llama.cpp trees -- every draft-mtp arm on master, every draft-dflash arm "
                "on PR #27342 -- so drafter and source tree vary together and any gap between them "
@@ -581,11 +581,10 @@ def fig_dispatch_boundary(result_nmax):
                "gap between the two fits is a configuration difference rather than a drafter one. "
                "A width past the dispatch limit takes a different kernel family. Its marker is "
                "open, it is excluded from the fit, and the arrow is the distance from the line "
-               "the widths below define. The two open markers are not the same measurement: at "
-               "n-max 8 draft-mtp fills 8.93 of its 9 columns and does leave the kernel, while "
-               "draft-dflash fills 7.94 and largely does not, which is most of why one sits -26 % "
-               "off the line and the other -7 %. At widths 3, 5 and 7 the two fill identically "
-               "(2.99, 4.98, 6.95) and agree on 25 of 25 prompts.")
+               "the widths below define. At n-max 8 draft-mtp fills 8.93 of its 9 columns and leaves "
+               "the kernel. draft-dflash was asked for 8 there too and ran 7, its trained block, "
+               "so its point sits at width 8 (Correction 71). At widths 3, 5, 7 and 8 the two "
+               "fill identically (2.99, 4.98, 6.95, 7.94) and agree on 25 of 25 prompts.")
 
 
 def fig_width_partition(result):
@@ -651,13 +650,10 @@ def fig_width_partition(result):
                f"number is how much of the cell that is. Those pairs carry no fork position, so a "
                f"block is weaker than 100 % agreement on where output forks. The groups differ on "
                f"{differ} of {len(prompts)} prompts. The blocks span both drafters, so drafter "
-               f"identity does not predict the grouping while width does. A four-build "
-               f"warp-count intervention is a null, and the grounds matter: disassembly puts the "
-               f"edit in 92 of 6202 kernels and test-backend-ops at +13.6 to +26.7 % on them, no "
-               f"output byte moves -- 0 of 75 and 0 of 50 -- and the two stock builds agree on "
-               f"150 of 150 outputs, so the build is deterministic. A mechanism that cannot "
-               f"change the text cannot change where two texts diverge, which is why the warp "
-               f"count is out as the cause here rather than on a measured absence. Pass 1; "
+               f"identity does not predict the grouping while width does. Whether the warp count "
+               f"is the cause is open: forced builds run one at a time changed output at the edited "
+               f"widths but moved the fork positions as predicted on 3 of 18 prompts, and the later "
+               f"four-build set loaded one build (Correction 70). Pass 1; "
                f"identical in all five. w is the kernel's ncols_dst.")
 
 

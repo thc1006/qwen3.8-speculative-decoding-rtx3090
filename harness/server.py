@@ -194,6 +194,11 @@ def assert_drafter_loaded(handle: ServerHandle, arm_name: str, spec_args=None) -
                 f"arm '{arm_name}': the server log says the drafter was rejected or ignored: "
                 f"{line.strip()!r}")
 
+    # a server that cuts the requested draft size runs another arm than the one asked for
+    cut = next((ln for ln in lines if re.search(r"requested draft size .* clamping to", ln)), None)
+    if cut:
+        raise ServerError(f"arm '{arm_name}': the server changed the requested draft size: {cut.strip()!r}")
+
     for pat in _DRAFT_LOAD_MARKERS:
         for line in lines:
             if pat.search(line):

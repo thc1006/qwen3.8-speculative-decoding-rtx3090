@@ -72,3 +72,20 @@ def mean_len(rec):
 def is_exact(rec):
     """True when the figure came from the server's counter rather than the derivation."""
     return bool((rec.get("timings") or {}).get("draft_n_verif_steps"))
+
+
+# The DFlash2 drafter's trained block holds 8 tokens, and the server cuts a larger n-max to 7,
+# saying so in its log: "requested draft size (n_max=8, n_min=0) exceeds the trained block size 8
+# -- clamping to 7" (results/server_logs/pass0*_dflash2-n8.log). The records keep the requested
+# value, so the analysers read the one that ran through here. Correction 71.
+DFLASH2_MAX_N = 7
+
+
+def n_max_run(extra_args) -> int | None:
+    """The n-max the server ran with these arm flags, or None without one."""
+    args = list(extra_args or [])
+    if "--spec-draft-n-max" not in args:
+        return None
+    n = int(args[args.index("--spec-draft-n-max") + 1])
+    drafter = args[args.index("-md") + 1] if "-md" in args else ""
+    return min(n, DFLASH2_MAX_N) if "DFlash2" in drafter else n
