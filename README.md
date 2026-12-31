@@ -379,9 +379,10 @@ V -- not a cross-engine anchor, because engine, checkpoint format, quantization 
 change together and no arm separates them -- and both MTP arms fail to load on this card
 because the MTP module allocates its own bf16 `embed_tokens` and `lm_head`, 2.37 GiB each, on top
 of a 17.33 GiB target, filed as
-[vllm#53887](https://github.com/vllm-project/vllm/issues/53887). And Phase Q sits at two rungs of
-four because two rungs need 27.5 and 31.3 GB of VRAM, which is a limit of the card and not of the
-design.
+[vllm#53887](https://github.com/vllm-project/vllm/issues/53887). The arm that served generated every
+reply with thinking on, although 60 of its 75 records first said off (Correction 69). And Phase Q sits
+at two rungs of four because two rungs need 27.5 and 31.3 GB of VRAM, which is a limit of the card
+and not of the design.
 
 ## Design
 

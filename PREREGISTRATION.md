@@ -6062,3 +6062,27 @@ covers it and there is no second pattern to keep in step with the first. Confirm
 The general shape is worth naming: pyflakes proves a name is defined, not that a path is one the
 rest of the repository will accept. The check that caught this was creating the file and asking
 git.
+
+## Correction 69, 2027-01-01: the vLLM arm ran with thinking on, and 60 of its records said off
+
+The llama.cpp side of this harness sends `chat_template_kwargs: {"enable_thinking": ...}` with every
+request (`harness/server.py`). The vLLM side, `harness/vllm_server.chat()`, sent nothing about
+thinking, while `harness/vllm_bench.py` wrote each prompt's intended setting into its record. vLLM
+therefore rendered every prompt with the template's default, which is thinking on. In Phase V the 15
+records of the `reason` class said `think: true` and were right. The other 60 said `think: false`.
+
+The records show it, besides the code. On each of the 60, vLLM counted 36 more prompt tokens than
+llama.cpp did on the same prompt in Phase A, where thinking was off; on the 15 the two counts are
+equal. All 60 replies open with the model's reasoning ("We need to answer ...", "我們需要回答 ..."),
+where none of the 700 replies to those prompts in Phase A does.
+
+Phase V has one arm that ran, `baseline-vllm`, so no speedup and no comparison between engines was
+drawn from it. Its median decode rates in the three passes, 47.52, 47.53 and 47.52 tok/s, are rates
+of thinking-on generation on all 25 prompts, each cut at 400 tokens. No other result file holds a
+vLLM record.
+
+`harness/repair_vllm_thinking.py` set `think` to true on the 60 records and kept the old value beside
+it as `think_recorded`; the file's `repairs` field says why, and the file as measured is kept as
+`results/phase_v.pre_repair.json`. No measured value changed. The archived v1.0.4 holds the file as
+measured. `vllm_server.chat()` now takes `think` as a required argument and sends it; that has been
+tested on the request body, not against a running vLLM server.

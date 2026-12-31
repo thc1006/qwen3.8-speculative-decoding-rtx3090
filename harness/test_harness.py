@@ -8321,5 +8321,81 @@ class NoGuardMayFreezeTheListOfFilesItChecks(unittest.TestCase):
                                     f"{stale}")
 
 
+class TheVllmRequestSaysWhetherToThink(unittest.TestCase):
+    """Correction 69: chat() sent no thinking control, the template turned thinking on, and 60 records of
+    Phase V said off."""
+
+    def _body(self, think):
+        import io
+        import vllm_server as V
+        sent = {}
+
+        def answer(req, timeout):
+            sent.update(json.loads(req.data))
+            return io.BytesIO(json.dumps({"choices": [{"message": {"content": "x"},
+                                                       "finish_reason": "stop"}]}).encode())
+
+        real = V.urllib.request.urlopen
+        V.urllib.request.urlopen = answer
+        try:
+            V.chat(1, "s", "u", max_tokens=1, think=think)
+        finally:
+            V.urllib.request.urlopen = real
+        return sent
+
+    def test_the_request_carries_the_setting(self):
+        for think in (False, True):
+            self.assertEqual(self._body(think)["chat_template_kwargs"], {"enable_thinking": think})
+
+    def test_a_call_that_does_not_say_is_refused(self):
+        import vllm_server as V
+        with self.assertRaises(TypeError):
+            V.chat(1, "s", "u", max_tokens=1)
+
+    def test_the_bench_passes_each_prompt_its_own_setting(self):
+        import ast
+        tree = ast.parse((Path(__file__).parent / "vllm_bench.py").read_text(encoding="utf-8"))
+        given = [ast.unparse(k.value) for n in ast.walk(tree)
+                 if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "chat"
+                 for k in n.keywords if k.arg == "think"]
+        self.assertEqual(given, ["pr.think"])
+
+
+class PhaseVRecordsSayWhatVllmRan(unittest.TestCase):
+    """Correction 69's repair: thinking on in every record, the old value kept beside it, nothing else moved."""
+
+    ROOT = Path(__file__).parent.parent
+
+    def _read(self, name):
+        return json.loads((self.ROOT / "results" / name).read_text(encoding="utf-8"))
+
+    def test_only_the_wrong_settings_differ_from_the_file_as_measured(self):
+        now, was = self._read("phase_v.json"), self._read("phase_v.pre_repair.json")
+        self.assertEqual([r["think"] for r in now["records"]], [True] * 75)
+        changed = 0
+        for before, after in zip(was["records"], now["records"], strict=True):
+            if before["think"] is False:
+                changed += 1
+                self.assertIs(after.pop("think_recorded"), False)
+                after["think"] = False
+        self.assertEqual(changed, 60)
+        self.assertEqual(len(now.pop("repairs")), 1)
+        self.assertEqual(now, was)
+
+    def test_the_repair_finds_them_and_then_finds_none(self):
+        import repair_vllm_thinking as R
+        llama = self._read("phase_a.json")
+        self.assertEqual(len(R.wrong(self._read("phase_v.pre_repair.json"), llama)), 60)
+        self.assertEqual(R.wrong(self._read("phase_v.json"), llama), [])
+
+    def test_the_repair_refuses_records_that_do_not_show_thinking_on(self):
+        import repair_vllm_thinking as R
+        llama, was = self._read("phase_a.json"), self._read("phase_v.pre_repair.json")
+        off = next(r for r in was["records"] if r["think"] is False)
+        off["prompt_tokens"] -= R.OFF_EXTRA          # what the count would be had thinking been off
+        with self.assertRaises(SystemExit):
+            R.wrong(was, llama)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

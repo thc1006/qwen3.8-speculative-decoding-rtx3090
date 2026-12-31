@@ -264,13 +264,14 @@ def stop(proc: subprocess.Popen, timeout_s: float = 60.0) -> None:
         pass
 
 
-def chat(port: int, system: str, user: str, *, max_tokens: int, temperature: float = 0.0,
-         model: str = "", timeout_s: float = 900.0) -> dict:
+def chat(port: int, system: str, user: str, *, max_tokens: int, think: bool,
+         temperature: float = 0.0, model: str = "", timeout_s: float = 900.0) -> dict:
     """One greedy completion through the OpenAI-compatible endpoint.
 
     Every sampler is pinned explicitly rather than left to the server's defaults, for the same
     reason the llama.cpp side does it: defaults differ between engines and between versions, and
-    an unpinned sampler is a difference the result file cannot show.
+    an unpinned sampler is a difference the result file cannot show. The thinking setting is
+    pinned too and has no default: left out, the template turns thinking on (Correction 69).
     """
     body = {
         "model": model or "default",
@@ -285,6 +286,8 @@ def chat(port: int, system: str, user: str, *, max_tokens: int, temperature: flo
         "repetition_penalty": 1.0,
         "seed": 20260824,
         "stream": False,
+        # Qwen3.8 exposes reasoning control through the chat template, as server.py sends it.
+        "chat_template_kwargs": {"enable_thinking": bool(think)},
     }
     req = urllib.request.Request(
         f"http://127.0.0.1:{port}/v1/chat/completions",
