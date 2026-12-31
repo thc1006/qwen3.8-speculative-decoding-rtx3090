@@ -363,7 +363,7 @@ these are the wider constraints those wordings came from.
 | Qs | agreement or disagreement with #26750: the estimator and prompt population are not known to match<br>bf16 parity: 36 of 75 bf16 requests still diverge<br>the drafter's compute being unchanged: the MTP head is inside the quantized target |
 | R | a roofline or per-kernel bottleneck attribution: these are response measurements<br>independent clock effects: this phase moves them through a power cap |
 | R2 | a roofline or per-kernel bottleneck attribution |
-| V | an engine-isolated comparison: engine, quantization and checkpoint format differ together<br>a depth-specific engine limitation from the k=2 failure: it is the same allocation failing |
+| V | an engine-isolated comparison: engine, quantization, checkpoint format and, on 20 of 25 prompts, thinking mode differ together<br>a depth-specific engine limitation from the k=2 failure: it is the same allocation failing |
 | warp | generalisation past the tested table, devices, quantized kernels and prompts |
 | E | a speedup or efficiency figure: the 250 W and 150 W arms exist to put the instruments under three loads, not because anyone would run the card there<br>an absolute energy calibration: two instruments agreeing bounds their mutual consistency, not their accuracy against an external meter<br>a generalisation of the counter's agreement past this card, this driver and windows read exactly twice |
 | E2 | a speedup or efficiency figure: the arms exist to put the instruments under three loads<br>a mechanism for the offset: this phase refuted a fourth candidate and identified none<br>reading the pooled correlations as within-arm ones; the two disagree, and for mean power they disagree in sign |
@@ -375,13 +375,14 @@ these are the wider constraints those wordings came from.
 
 Two things the table cannot carry. Phase V's arms did not merely underperform: `baseline-vllm`
 serves and gives a vLLM baseline datapoint for the compressed-tensors checkpoint used in Phase
-V -- not a cross-engine anchor, because engine, checkpoint format, quantization and runtime all
-change together and no arm separates them -- and both MTP arms fail to load on this card
+V -- not a cross-engine anchor, because engine, checkpoint format, quantization, runtime and, on 20
+of the 25 prompts, the thinking mode all differ and no arm separates them -- and both MTP arms fail to load on this card
 because the MTP module allocates its own bf16 `embed_tokens` and `lm_head`, 2.37 GiB each, on top
 of a 17.33 GiB target, filed as
-[vllm#53887](https://github.com/vllm-project/vllm/issues/53887). And Phase Q sits at two rungs of
-four because two rungs need 27.5 and 31.3 GB of VRAM, which is a limit of the card and not of the
-design.
+[vllm#53887](https://github.com/vllm-project/vllm/issues/53887). The arm that served generated every
+reply with thinking on, although 60 of its 75 records first said off (Correction 69). And Phase Q sits
+at two rungs of four because two rungs need 27.5 and 31.3 GB of VRAM, which is a limit of the card
+and not of the design.
 
 ## Design
 

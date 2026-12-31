@@ -310,8 +310,8 @@ second-host addendum in `PREREGISTRATION.md`.
       fails its integrity check here too, mean gap -0.3151 and worst 1.1471 over 450 requests.
 - [x] **Phase V** - run 2026-08-27, 75 records, and what this card can produce is one arm plus
       six recorded failures. `baseline-vllm` serves at 47.52 / 47.53 / 47.52 tok/s across three
-      passes, a 0.02 % spread, and that is the cross-engine anchor this study has not had: a
-      decode-only rate from `vllm:request_decode_time_seconds` over
+      passes, a 0.02 % spread. Every reply was generated with thinking on (Correction 69), so it
+      is not a cross-engine anchor. It is a decode-only rate from `vllm:request_decode_time_seconds` over
       `vllm:generation_tokens_total`, not completion tokens over wall time. Prefill is 1.29 % of
       inference here, which is the size of the error a wall-clock rate would have carried.
 

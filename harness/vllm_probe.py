@@ -112,9 +112,9 @@ def main() -> int:
         print("\n" + "=" * 96)
         print("SENDING 2 REQUESTS (first discarded as warmup)")
         print("=" * 96)
-        V.chat(args.port, sys_prompt, user, max_tokens=args.max_tokens, model=args.model)
+        V.chat(args.port, sys_prompt, user, max_tokens=args.max_tokens, think=False, model=args.model)
         before = V.spec_counters(args.port)
-        r = V.chat(args.port, sys_prompt, user, max_tokens=args.max_tokens, model=args.model)
+        r = V.chat(args.port, sys_prompt, user, max_tokens=args.max_tokens, think=False, model=args.model)
         after = V.spec_counters(args.port)
         print(f"  wall {r['wall_ms']:.0f} ms   completion_tokens {r['completion_tokens']}"
               f"   finish {r['finish_reason']!r}")

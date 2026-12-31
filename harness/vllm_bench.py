@@ -263,7 +263,7 @@ def run(arms: list[dict], *, binary: str, model: str, common_args: list[str], ba
                     spec_before = V.spec_counters(port)
                     tim_before = V.timing_counters(port)
                     r = V.chat(port, pr.system, pr.user, max_tokens=max_tokens,
-                               temperature=0.0, model=model)
+                               think=pr.think, temperature=0.0, model=model)
                     tim_after = V.timing_counters(port)
                     spec_after = V.spec_counters(port)
 
