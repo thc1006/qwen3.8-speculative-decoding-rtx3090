@@ -112,7 +112,7 @@ predicts on the widths that share the MMVQ path: `{2, 3, 4}` against `{5, 6, 7, 
 excluded because it leaves the kernel and the table makes no prediction for it.
 
 The causal test then ran, in a separate clone rather than in this study's own pinned trees: builds
-with the GENERIC warp table edited, each run before the next was built, on the A6000 and on a
+with the GENERIC warp table edited, each run loading its own build, on the A6000 and on a
 second 3090. Forcing the count at widths 5, 6 and 8 changed the output of 60 and 63 of the 75
 records there and left the rest byte-identical, and the arms' fork positions moved as predicted on
 3 of 18 and 4 of 14 informative prompts, so the cause is unresolved. It changes this kernel's
@@ -124,8 +124,8 @@ See `analysis/warp_intervention.txt`, `analysis/warp_intervention_hostB.txt` and
 **Filing discipline for this one:** comment on #25618, where the expertise is. Open by agreeing
 that batched evaluation is not bit-identical and that this is not filed as a bug. Credit `frizikk` with the
 onset on Vulkan and offer this card's width-2 result as a CUDA confirmation of it, not as a
-discovery. Lead with the second boundary, the code pointer, and the intervention result -- which
-refuses the warp table as the cause rather than supporting it. Credit `snick525` for drafter
+discovery. Lead with the second boundary, the code pointer, and the intervention result, which leaves
+open whether the warp table is the cause. Credit `snick525` for drafter
 independence, `Ankk98` for the Vulkan
 root cause, `frizikk` for the operator bisect and `F-Mangini` for the quantisation dependence.
 
@@ -305,7 +305,7 @@ out of the comparison. Part of the marginal cost moves with the **configuration*
 source tree together, since `draft-dflash` does not exist on master and no arm separates them.
 It is not a drafter-specific marginal cost, and `docs/COST_MODEL.md` states the same scope.
 
-`k0` on those same shared widths is **0.8526** against 0.9443. (MTP's fit over its own full
+`k0` on those same shared widths is **0.8298** against 0.9200. (MTP's fit over its own full
 ladder, widths 2 to 8, is `k0` 0.8888 with `c` 0.2904; the two must not be mixed, which is
 the chord problem this section is about -- and mixing them is what the line here used to do,
 quoting `c` from the shared-width fit and `k0` from the full one.) Both sit below 1.0, which is

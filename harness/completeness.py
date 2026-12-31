@@ -73,7 +73,7 @@ def warn_if_incomplete(result, path=""):
           f"A run still appending")
     print(f"             to it produces numbers that move: phase_nmax at 1025 of 1050 gave a "
           f"DFlash2 coefficient")
-    print(f"             of 0.2479 against 0.2481 finished. Everything below is provisional.")
+    print(f"             of 0.2479 against 0.2481 finished, both over widths 3, 5 and 7. Everything below is provisional.")
     if note:
         print(f"             {note}")
     return False

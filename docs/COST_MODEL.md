@@ -57,8 +57,8 @@ one line across the boundary drags the MTP coefficient from 0.2904 to **0.2210**
 the on-path fit was 0.2915 and 0.9959: the on-path pair was updated to the completed ladder and the
 across-boundary pair was not.
 
-The same boundary shows up a third way: two unrelated drafters that share only the verification
-width agree on the fork position for 25 of 25 prompts at widths 3, 5, 7 and 8.
+Two unrelated drafters that share only the verification width agree on the fork position for 25 of
+25 prompts at widths 3, 5, 7 and 8.
 
 `n_max` is what was asked for. MTP fills 99 % of 8 and verifies 8.93 columns, past
 `MMVQ_MAX_BATCH_SIZE`. DFlash2 was also asked for 8 and ran 7: its trained block holds 8 tokens,
@@ -156,12 +156,12 @@ starts at `w = 2` -- which makes the floor a free falsification test, and the on
 since `r^2` over the measured widths is computed far away from it.
 
 Every fit on the dense target lands below the floor: 0.7187, 0.7799, 0.7825, 0.8888, 0.8937,
-0.8986, 0.9443, across the four matrices that produce a cost report on it -- Phase A, KV and the
+0.8986, 0.9200, across the four matrices that produce a cost report on it -- Phase A, KV and the
 n-max ladder contributing two fits each and R2 one. A cycle cheaper than a decode step does not
 exist, so `k(w)` is concave and the first extra position costs more than `c`.
 
 How much that matters depends on the fit, and quoting the n-max ladder's number for all of them
-was wrong. Pinning `k(1)` at the floor moves `c` by **3.2 and 3.4 % on the n-max ladder** and by
+was wrong. Pinning `k(1)` at the floor moves `c` by **3.2 and 3.6 % on the n-max ladder** and by
 **6.9 to 12.9 % on the others**, and `r^2` after the pin is above 0.99 everywhere except Phase R2,
 at 0.9896. `cost_model.py` prints "the line describes the measured widths well" only where the
 shift stays under 5 % and `r^2` above 0.97, and takes the other branch -- "the pin moves the fit
@@ -302,8 +302,8 @@ silently wrong:
   n = 25 -- suppressed the finding entirely.
 * **`w` is not `n_max`.** The server reuses a surviving draft tail instead of re-drafting
   (`tools/server/server-context.cpp:2893`), so a cycle can cost a forward pass and generate
-  nothing. On the MTP and DFlash arms the realised `w` sits within 1.1 % of the `n_max` that
-  ran, 7 for `dflash2-n8`, and the distinction is immaterial; on the 0.8B `draft-simple`
+  nothing. On the MTP and DFlash arms run without a p-min threshold the realised `w` sits within
+  1.8 % of the `n_max` that ran, 7 for `dflash2-n8`, and the distinction is immaterial; on the 0.8B `draft-simple`
   arms it is **4.20 against 8** and **varies with acceptance at r = +0.94**. There the regressor
   is inside the response. The induced bias is positive in the slope and therefore negative in
   `r` -- which is the direction of this section's own conclusion, so those arms are reported and

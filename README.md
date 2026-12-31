@@ -210,12 +210,12 @@ not between two drafters: every `mtp-*` arm runs the master tree and every `dfla
 PR #27342 tree, so drafter and source tree move together. Same-tree baselines remove the branch's
 no-speculation main effect and cannot remove a branch-by-speculation-by-width interaction, because
 `draft-dflash` does not exist on master to be run there. The two curves differ by a straight line to
-within 2.4e-4, so the curvature they share cancels and the difference survives it. The chords are
+within 1.5e-3, so the curvature they share cancels and the difference survives it. The chords are
 not shared between the two methods over the widths both cover.
 
 A configured n-max of 8 puts MTP's
 requested width at 9, past `MMVQ_MAX_BATCH_SIZE`, and it fills 8.93 columns there. DFlash2 was
-asked for 8 and ran 7, its trained block (Correction 71), so its width-8 point stays inside the
+asked for 8 and ran 7, one less than its trained block of 8 (Correction 71), so its width-8 point stays inside the
 kernel and is fitted with the rest.
 
 Phase M fitted the same method on a 35B-A3B MoE and a 27B dense target in one session and is
@@ -257,9 +257,9 @@ The first-divergence signatures form stable groups by effective verification wid
 drafter, **{3,4} and {5,6,8} at both caps**. Widths are grouped only on prompts where both actually
 diverged: at 400 that was 19-20 of 25 prompts per pair, at 1600 it is 23 of 25 for widths 3 and 4
 and all 25 for the rest, so the larger budget leaves the same partition resting on more evidence.
-Whether the tested `calc_nwarps` change causes the grouping is open: the builds run one at a time
-changed output at the edited widths but moved the fork positions as predicted on few prompts, and
-the four-build set that appeared to rule it out loaded one build (Correction 70).
+Whether the tested `calc_nwarps` change causes the grouping is open: the builds that ran with their
+own libraries changed output at the edited widths but moved the fork positions as predicted on few
+prompts, and the four-build set that appeared to rule it out loaded one build (Correction 70).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="analysis/plot_width_partition_dark.png">
@@ -331,7 +331,7 @@ records sat in `results/phase_b.json`, and it never mentioned Phase R, which has
 | R | 1125 records, complete, 0 incidents | within-run contrasts reported |
 | R2 | 1575 records, complete, 0 incidents | within-run contrasts reported |
 | V | 75 records, complete, 6 incidents | **not evaluable** -- both MTP arms fail during server start on 24 GiB; the baseline served |
-| warp | 1950 records over 13 files, complete, 0 incidents | control -- builds of one revision differing only in the GENERIC warp table, each run before the next was built, on an A6000 and a 3090; the four-build set loaded one build (Correction 70) |
+| warp | 1950 records over 13 files, complete, 0 incidents | control -- builds of one revision differing only in the GENERIC warp table, on an A6000 and a 3090; the four-build set loaded one build (Correction 70) |
 | E | 450 records, complete, 0 incidents | control -- power limit is the load lever -- 420, 250 and 150 W -- because at stock every arm sits between 409.8 and 415.7 W, 97.6 to 99.0 % of the cap, and a load-dependent instrument error cannot be separated from a constant one when the load never changes |
 | E2 | 450 records, complete, 0 incidents | control -- Phase E re-run with the spread of the power trace recorded. The three earlier candidates were each tested against a proxy because the record carried no spread; `power_max_w - power_mean_w` is `cap - mean` while the card sits at its limit, and understated the true spread by a factor of two |
 | E3 | 450 records over 9 files, complete, 0 incidents | control -- Phase E's two 420 W arms re-run at three sampler periods over three rounds with the order rotated. `power.draw` is a one-second rolling average whatever rate it is queried at and `power.draw.instant` is not, so refining the grid separates a real energy difference from what trapezoidal integration does to two signals with different frequency content |

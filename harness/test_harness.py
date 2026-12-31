@@ -425,7 +425,7 @@ class TestAlgebraicInvariants(unittest.TestCase):
     def test_an_incomplete_result_is_announced(self):
         """A table in the README was filled from a file the run was still appending to.
 
-        phase_nmax at 1025 of 1050 gave a DFlash2 coefficient of 0.2479; finished it gives 0.2481.
+        phase_nmax at 1025 of 1050 gave a DFlash2 coefficient of 0.2479; finished it gave 0.2481, both over widths 3, 5 and 7.
         Small enough to survive review and wrong, and nothing said the file was short.
         """
         import completeness as CO
@@ -701,11 +701,10 @@ class TestAlgebraicInvariants(unittest.TestCase):
     def test_the_width_control_checks_they_verified_at_the_same_width(self):
         """n_max is what was asked for. The width verified is one plus what the drafter proposed.
 
-        On phase_nmax the two drafters match to 0.00 columns at widths 3, 5 and 7 and agree on
-        25 of 25 prompts at each. At width 9 DFlash2 fills 87 % of its budget and MTP 99 %, so
-        they verify at 7.94 and 8.93 columns, one inside MMVQ_MAX_BATCH_SIZE and one past it,
-        and they agree on 8 of 25. That was printed as the width account failing. The control
-        had never applied there.
+        On phase_nmax the two drafters match to 0.00 columns at widths 3, 5, 7 and 8 and agree on
+        25 of 25 prompts at each. dflash2-n8 ran at 7 (Correction 71); read as width 9, it was
+        compared with mtp-n8, 7.94 columns against 8.93 across MMVQ_MAX_BATCH_SIZE, on 8 of 25
+        prompts, and printed as the width account failing. The control had never applied there.
         """
         import width_groups as W
         code = "\n".join(l for l in inspect.getsource(W).splitlines()
@@ -2459,15 +2458,14 @@ class TestSlopesAreComparedOnSharedWidths(unittest.TestCase):
 
     `k(w)` is curved -- every fit in this study extrapolates below the floor a zero-depth cycle
     must cost -- so a slope is a CHORD, and a chord over widths 3 to 7 is a different number from
-    a chord over 2 to 8. phase_nmax fits draft-dflash on {3,5,7} and draft-mtp on {2..8} and the
-    reported difference moves from -0.0424 to -0.0473 when the ranges are matched, 11.6 % larger.
-    (This said "a sixth" until 2026-09-01, which is 16.7 % and overstates the move by nearly half.) Phase A is worse: {5,8} against {3,4,6}, which share NO width at all, and its
+    a chord over 2 to 8. phase_nmax fits draft-dflash on {3,5,7,8} and draft-mtp on {2..8} and the
+    reported difference moves from -0.0345 to -0.0468 when the ranges are matched, 36 % larger. Phase A is worse: {5,8} against {3,4,6}, which share NO width at all, and its
     "the two coefficients agree to 1.7 %" compared chords of disjoint arcs.
 
     The second half is the shape check. Comparing each fit's width residual separately and adding
-    them in quadrature treats shared curvature as independent noise: on phase_nmax the two arms'
-    residuals over {3,5,7} are +0.0209/-0.0418/+0.0209 and +0.0210/-0.0420/+0.0210, the same
-    number twice, and the difference of the two curves is straight to 2.4e-4. Adding those in
+    them in quadrature treats shared curvature as independent noise: on phase_nmax the difference of
+    the two arms' curves over {3,5,7,8} is straight to 1.5e-3, against per-arm residuals of up to
+    0.05. Adding those in
     quadrature inflated the bound twentyfold and produced a retraction that was itself wrong
     (PREREGISTRATION.md Corrections 13 and 14).
     """
@@ -2625,8 +2623,9 @@ class TestVerificationWidthIsBracketed(unittest.TestCase):
     return it.
 
     The same bracket decides which kernel an arm took, and there the old code and the prose
-    disagreed from the same data: `dflash2-n8` brackets [7.94, 9.00] across MMVQ_MAX_BATCH_SIZE of
-    8, the fit called it off-path on the 9, and docs/COST_MODEL.md called it on-path on the 7.94.
+    disagreed from the same data: `dflash2-n8` was bracketed [7.94, 9.00] across MMVQ_MAX_BATCH_SIZE
+    of 8, the fit called it off-path on the 9, and docs/COST_MODEL.md called it on-path on the 7.94.
+    It ran at n-max 7, width 8 (Correction 71).
     """
 
     @staticmethod
@@ -4244,8 +4243,8 @@ class TestReadmeSaysWhatTheArtifactsSay(unittest.TestCase):
 
 
 class TheWarpInterventionReadingsAreTheRecords(unittest.TestCase):
-    """Correction 70: the builds run one at a time changed output at the edited widths; the
-    four-build set, run after all four were built, gave the same output as control in every run."""
+    """Correction 70: the builds that loaded their own libraries changed output at the edited
+    widths; the four-build set gave the same output as control in every run."""
 
     ROOT = Path(__file__).resolve().parents[1]
     WIDTH = {"baseline": 1, "mtp-n2": 3, "mtp-n3": 4, "mtp-n4": 5, "mtp-n5": 6, "mtp-n7": 8}
@@ -4254,7 +4253,7 @@ class TheWarpInterventionReadingsAreTheRecords(unittest.TestCase):
         d = json.loads((self.ROOT / "results" / f"{name}.json").read_text(encoding="utf-8"))
         return {(r["arm"], r["prompt"]): r["text"] for r in d["records"]}
 
-    def test_each_build_run_at_once_changed_output_at_the_edited_widths_alone(self):
+    def test_each_build_with_its_own_libraries_changed_output_at_the_edited_widths_alone(self):
         for suffix, changed in (("", 60), ("_hostB", 63)):
             control = self.texts(f"phase_warp_control{suffix}")
             forced = self.texts(f"phase_warp_forced_up{suffix}")
@@ -4291,10 +4290,16 @@ class AClampedDraftSizeIsNotTheOneAskedFor(unittest.TestCase):
 
         class Handle:
             def log_text(self):
-                return "CMD: llama-server\n" + line + "\n"
+                return "CMD: llama-server\n" + line + "\nsrv load_model: loaded draft model\n"
 
-        with self.assertRaisesRegex(server.ServerError, "changed the requested draft size"):
-            server.assert_drafter_loaded(Handle(), "dflash2-n8")
+        asked = ["--spec-type", "draft-dflash", "--spec-draft-n-max", "8", "-md", self.MD]
+        mtp = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "8"]
+        for flags in (mtp, asked[:3] + ["10", "-md", "models/other.gguf"], None):
+            with self.subTest(flags=flags), self.assertRaisesRegex(server.ServerError,
+                                                                   "changed the requested draft size"):
+                server.assert_drafter_loaded(Handle(), "arm", flags)
+        # the arm the matrix asks for at 8, which the analysers read as 7, still runs
+        self.assertIn("loaded draft model", server.assert_drafter_loaded(Handle(), "dflash2-n8", asked))
 
 
 class TestCompletenessIsNotDerivedFromWhatIsThere(unittest.TestCase):

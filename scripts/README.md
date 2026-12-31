@@ -46,8 +46,9 @@ say every script resolved its own root, and used one of the eight as the example
 ## Forced-warp intervention — `warp/`
 
 The intervention is finished (four builds from one configure, three hosts). These are kept
-because the result files name them and because the same procedure would be needed to repeat it,
-not because anything is expected to run them again.
+because the result files name them, not because anything is expected to run them again.
+`run_warp_v2_hostc.sh` and `run_control_repeat_hostc.sh` set no `LD_LIBRARY_PATH`, so their
+binaries load whatever the build tree holds (Correction 70): a repeat needs it set per build.
 
 `run_warp_*.sh` and `run_control_repeat_hostc.sh` execute ON the remote host and `cd` into
 `$HOME/qwen38-remote` (host B) or `$HOME/qwen38-a6000` (host C). `collect_*.sh` run HERE and pull

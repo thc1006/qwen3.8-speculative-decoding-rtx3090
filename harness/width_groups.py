@@ -14,7 +14,7 @@ and Ankk98's original report. If it does not here, the two backends differ on wh
 starts and that matters more than the grouping.
 
 Two arms at the same width but with different drafters must agree, or the width account fails.
-`phase_nmax` runs both at widths 3, 5, 7 and 9, so that control is free.
+`phase_nmax` runs both at widths 3, 5, 7 and 8, so that control is free.
 
 Usage:  python3 harness/width_groups.py results/phase_nmax.json
 """
@@ -339,8 +339,8 @@ def main() -> int:
     elif set(map(frozenset, observed)) == set(map(frozenset, predicted)):
         print("    The partition is exactly the warp-count table.")
         # Consistency, and this file only ever had consistency to offer. The intervention
-        # registered to settle it does not: the forced builds that loaded their own libraries,
-        # run one at a time, changed output at the widths they edit, and the fork positions
+        # registered to settle it does not: the forced builds that loaded their own libraries
+        # changed output at the widths they edit, and the fork positions
         # followed the edit on 3 of 18 informative prompts (A6000) and 4 of 14 (3090). The later
         # four-build set loaded one build in all four runs (Correction 70).
         print("    H8 IS NOT A CAUSAL CLAIM. Forcing the warp count changes output at the edited")

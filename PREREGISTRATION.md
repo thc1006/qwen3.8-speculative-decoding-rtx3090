@@ -6115,18 +6115,32 @@ What stands:
 
 - The kernel timings. `test-backend-ops perf` was run with each build's files in turn and moves
   only at the widths that build edits: forced_up costs 13.6 % at width 5 and 26.7 % at width 8.
-- The first set, in which each build was run before the next was built, on the A6000 and on a 3090
-  (`logs/warp_run.log`, `logs/warp_hostb_chain.log`). Its forced_up build left the baseline and
-  widths 3 and 4 byte-identical to control and changed the output of 60 (A6000) and 63 (3090) of the
-  75 records at widths 5, 6 and 8. The registered prediction, that those widths would take the
-  {3,4} fork position, held on 3 of 18 informative prompts and on 4 of 14, and was registered as
+- The first set, on the A6000 and on a 3090 (`logs/warp_run.log`, `logs/warp_hostb_chain.log`),
+  whose forced_up runs loaded their own build: it left the baseline and widths 3 and 4
+  byte-identical to control and changed the output of 60 (A6000) and 63 (3090) of the 75 records at
+  widths 5, 6 and 8, the widths it edits. On the 3090 each build was run before the next was built.
+  On the A6000 all three were built first (`logs/warp_builds.log`) and run afterwards by a script
+  that is not committed, so how each run got its libraries is not recorded. The registered
+  prediction, that those widths would take the {3,4} fork position, held on 3 of 18 informative
+  prompts and on 4 of 14, and was registered as
   unresolved (`analysis/warp_intervention.txt`, `analysis/warp_intervention_hostB.txt`). That set
   had no second stock build; the unedited widths staying identical is what separates the table
   from the rebuild.
 
+The same path reaches one more run. `control_repeat` on the A6000 (captured 07:28) started
+`warp/control/llama-server` with no `LD_LIBRARY_PATH` after the forced_down2 chain had restored the
+stock source and rebuilt the tree (07:15), so by the same RUNPATH it loaded that rebuild: the stock
+table in a tree that had been reconfigured. It matched control on all 150 records, width 1
+included. Two statements rested on it. The "same binary" run twice (Correction 8,
+`analysis/control_determinism.txt`) was two builds of the stock table that gave the same output.
+And the reconfigured `libggml-base`, which Correction 8 gives as what changed forced_down2's
+width-1 output, changed nothing in control_repeat's. What changed forced_down2's width-1 output is
+not established; forced_down and forced_down2 stay withdrawn.
+
 So the warp count does change the output at the widths it is edited for, and whether it decides
-where the arms diverge is open. The comment posted on llama.cpp #25618 on 2026-08-26 reports the
-four-build null and needs the same correction.
+where the arms diverge is open. The deposited v1.0.0 and v1.0.4 carry the four-build reading. The
+comment posted on llama.cpp #25618 on 2026-08-26 reports the four-build null and needs the same
+correction.
 
 ## Correction 71, 2027-01-01: DFlash2's n-max 8 arm ran at 7
 
@@ -6137,7 +6151,8 @@ Phase A's `dflash2-n7` records on the same prompts and passes, output, drafted a
 alike. The results keep the requested 8, and every analyser read it.
 
 `harness/speclen.n_max_run` now gives 7 to the analysers, and `harness/server.py` stops an arm
-whose server cuts the requested size. What changes:
+whose server cuts the requested size to anything other than what the analysers would read. What
+changes:
 
 - DFlash2's ladder has widths 3, 5, 7 and 8, not 3, 5, 7 and 9. Its fit over them gives
   c = 0.2559 (0.2481 over 3, 5 and 7), and the difference from MTP on the widths both cover

@@ -582,8 +582,8 @@ def fig_dispatch_boundary(result_nmax):
                "A width past the dispatch limit takes a different kernel family. Its marker is "
                "open, it is excluded from the fit, and the arrow is the distance from the line "
                "the widths below define. At n-max 8 draft-mtp fills 8.93 of its 9 columns and leaves "
-               "the kernel. draft-dflash was asked for 8 there too and ran 7, its trained block, "
-               "so its point sits at width 8 (Correction 71). At widths 3, 5, 7 and 8 the two "
+               "the kernel. draft-dflash was asked for 8 there too and ran 7, one less than its trained "
+               "block of 8, so its point sits at width 8 (Correction 71). At widths 3, 5, 7 and 8 the two "
                "fill identically (2.99, 4.98, 6.95, 7.94) and agree on 25 of 25 prompts.")
 
 
@@ -651,8 +651,9 @@ def fig_width_partition(result):
                f"block is weaker than 100 % agreement on where output forks. The groups differ on "
                f"{differ} of {len(prompts)} prompts. The blocks span both drafters, so drafter "
                f"identity does not predict the grouping while width does. Whether the warp count "
-               f"is the cause is open: forced builds run one at a time changed output at the edited "
-               f"widths but moved the fork positions as predicted on 3 of 18 prompts, and the later "
+               f"is the cause is open: forced builds that loaded their own libraries changed output at the "
+               f"edited widths but moved the fork positions as predicted on 3 of 18 prompts on an "
+               f"A6000 and 4 of 14 on a 3090, and the later "
                f"four-build set loaded one build (Correction 70). Pass 1; "
                f"identical in all five. w is the kernel's ncols_dst.")
 

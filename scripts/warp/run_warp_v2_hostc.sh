@@ -152,6 +152,9 @@ done
 log "  both forced builds differ from control in libggml-cuda, as they must"
 
 restore
+# Correction 70: this is the script as it ran. Each copy of llama-server keeps the build tree's bin
+# directory as its RUNPATH, so without LD_LIBRARY_PATH all four runs below loaded the last build.
+# Before using this again, give each run LD_LIBRARY_PATH="$PWD/warp_v2/$b".
 log "source restored; the four binaries are snapshots and no longer depend on the tree"
 
 # ---------------------------------------------------------------- run all four, back to back

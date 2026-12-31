@@ -208,7 +208,7 @@ def main():
             print(f"  {b}: rungs {used_incomplete} are still being written.")
             print("  VERDICT WITHHELD. A 25x claim decided from a rung that is half a run is the")
             print("  same mistake that put a DFlash2 coefficient of 0.2479 in the README against")
-            print("  0.2481 finished. Re-run this once the ladder is done.")
+            print("  0.2481 finished, both over widths 3, 5 and 7. Re-run once the ladder is done.")
         elif deepest < CLIFF_DEPTH:
             print(f"  {b}: {vals[0][1]:.1f} tok/s at {vals[0][0]} -> {vals[-1][1]:.1f} tok/s at {deepest}")
             print(f"  VERDICT WITHHELD. The report's worked example is 1.4 tok/s at about")

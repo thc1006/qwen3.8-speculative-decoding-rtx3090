@@ -39,7 +39,8 @@ W={"baseline":1,"mtp-n2":3,"mtp-n3":4,"mtp-n4":5,"mtp-n5":6,"mtp-n7":8}
 print("="*92)
 print("DOES ONE BUILD PRODUCE THE SAME OUTPUT TWICE?")
 print("="*92)
-print("  the same binary, the same card, the same prompts, greedy, run twice\n")
+print("  the control llama-server, the same card, the same prompts, greedy, run twice; for the")
+print("  libraries the second run loaded, see Correction 70\n")
 tot_s=tot_n=0
 for arm,w in sorted(W.items(), key=lambda x:x[1]):
     ks=[k for k in A if k[0]==arm and k in B]
@@ -49,7 +50,7 @@ for arm,w in sorted(W.items(), key=lambda x:x[1]):
     print(f"  w={w:<2} {arm:<11} {same}/{len(ks)} byte-identical between the two runs{flag}")
 print(f"\n  overall {tot_s}/{tot_n}")
 if tot_s==tot_n:
-    print("\n  The build is deterministic. Every difference measured between builds is therefore a")
+    print("\n  The output repeats. A difference measured between builds is therefore a")
     print("  build difference, and forced_down2 changing the width-1 baseline while its width-1")
     print("  kernels are byte-identical SASS is a real effect that still needs naming.")
 else:

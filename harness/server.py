@@ -23,6 +23,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import speclen
 from telemetry import assert_port_owned_by, gpu_snapshot, port_is_free
 
 
@@ -194,9 +195,10 @@ def assert_drafter_loaded(handle: ServerHandle, arm_name: str, spec_args=None) -
                 f"arm '{arm_name}': the server log says the drafter was rejected or ignored: "
                 f"{line.strip()!r}")
 
-    # a server that cuts the requested draft size runs another arm than the one asked for
+    # a server that cuts the requested draft size runs another arm than the one asked for, unless it
+    # cuts it to the size the analysers read for these flags (speclen.n_max_run, Correction 71)
     cut = next((ln for ln in lines if re.search(r"requested draft size .* clamping to", ln)), None)
-    if cut:
+    if cut and int(re.search(r"clamping to (\d+)", cut).group(1)) != speclen.n_max_run(spec_args):
         raise ServerError(f"arm '{arm_name}': the server changed the requested draft size: {cut.strip()!r}")
 
     for pat in _DRAFT_LOAD_MARKERS:

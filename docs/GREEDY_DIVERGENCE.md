@@ -59,11 +59,11 @@ Two things qualify that, and both were found by this repo looking for them.
 
 **The intervention has not settled whether the warp count is the cause.** Three builds of the same
 revision, differing only in that table, were pre-registered with their outcomes written down first,
-and each was run before the next was built, on the A6000 and on a 3090. The forced-up build passes
+on the A6000 and on a 3090, each run loading its own build. The forced-up build passes
 every validity gate on both: the greedy baseline is byte-identical across builds on 25 of 25
 prompts, the widths it did not touch are identical on 50 of 50, the widths it did touch differ on
-60 of 75 (A6000) and 63 of 75 (3090), and disassembly confirms the edit changed exactly the kernels
-it should and no others. But the registered prediction, that widths 5, 6 and 8 adopt the `{3,4}`
+60 of 75 (A6000) and 63 of 75 (3090), and disassembly of the A6000 builds confirms the edit changed
+exactly the kernels it should and no others. But the registered prediction, that widths 5, 6 and 8 adopt the `{3,4}`
 fork positions, held on only **3** of 18 informative prompts on the A6000 and 4 of 14 on the 3090.
 
 The forced-down direction was void on its first attempt for a reason worth stating: its table row
@@ -113,8 +113,7 @@ quantization-dependence, its drafter-independence, and a root cause on the Vulka
 bf16 half is the one this study measured and found too strong as written: 36 of 75 requests
 still diverge with bf16 weights, which `PHASES.md`'s Q-small row gives in full. What is
 still open is the **CUDA** boundary, and a width-localised boundary is what this repo can add -
-now with the intervention result attached, which points away from the mechanism the thread
-proposes.
+now with the intervention result attached, which leaves open whether the warp count is the cause.
 [llama.cpp #26750](https://github.com/ggml-org/llama.cpp/issues/26750) asks the same question on
 Blackwell; this card is sm_86 and cannot answer it. See
 [`UPSTREAM_CONTRIBUTIONS.md`](UPSTREAM_CONTRIBUTIONS.md).
