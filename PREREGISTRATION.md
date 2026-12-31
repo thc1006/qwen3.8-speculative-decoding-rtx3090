@@ -6078,11 +6078,14 @@ where none of the 700 replies to those prompts in Phase A does.
 
 Phase V has one arm that ran, `baseline-vllm`, so no speedup and no comparison between engines was
 drawn from it. Its median decode rates in the three passes, 47.52, 47.53 and 47.52 tok/s, are rates
-of thinking-on generation on all 25 prompts, each cut at 400 tokens. No other result file holds a
-vLLM record.
+of thinking-on generation on all 25 prompts, each cut at 400 tokens. No other phase ran vLLM.
 
-`harness/repair_vllm_thinking.py` set `think` to true on the 60 records and kept the old value beside
-it as `think_recorded`; the file's `repairs` field says why, and the file as measured is kept as
-`results/phase_v.pre_repair.json`. No measured value changed. The archived v1.0.4 holds the file as
-measured. `vllm_server.chat()` now takes `think` as a required argument and sends it; that has been
-tested on the request body, not against a running vLLM server.
+Correction 28 and `TODO.md` called that rate the cross-engine anchor the study had not had. It is not
+one: against the llama.cpp runs, the engine, checkpoint format, quantization, runtime and, on 20 of
+the 25 prompts, the thinking mode all differ.
+
+`harness/repair_vllm_thinking.py` set `think` to true on the 60 records and kept the old value
+beside it as `think_recorded`; the file's `repairs` field says why, and the file as measured is kept
+as `results/phase_v.pre_repair.json`. No measured value changed. Both deposited versions, v1.0.0 and
+v1.0.4, hold the file as measured. `vllm_server.chat()` now takes `think` as a required argument and
+sends it; that has been tested on the request body, not against a running vLLM server.

@@ -8390,11 +8390,40 @@ class PhaseVRecordsSayWhatVllmRan(unittest.TestCase):
 
     def test_the_repair_refuses_records_that_do_not_show_thinking_on(self):
         import repair_vllm_thinking as R
-        llama, was = self._read("phase_a.json"), self._read("phase_v.pre_repair.json")
-        off = next(r for r in was["records"] if r["think"] is False)
-        off["prompt_tokens"] -= R.OFF_EXTRA          # what the count would be had thinking been off
-        with self.assertRaises(SystemExit):
-            R.wrong(was, llama)
+        llama = self._read("phase_a.json")
+        for said, shift in ((False, -R.OFF_EXTRA), (True, 1)):
+            was = self._read("phase_v.pre_repair.json")
+            r = next(r for r in was["records"] if r["think"] is said)
+            r["prompt_tokens"] += shift          # a count that thinking on does not give
+            with self.assertRaises(SystemExit):
+                R.wrong(was, llama)
+
+    def test_the_kept_file_is_the_one_that_was_measured(self):
+        import hashlib
+        kept = (self.ROOT / "results/phase_v.pre_repair.json").read_bytes()
+        self.assertEqual(hashlib.sha256(kept).hexdigest(), "4dc13308facb5dda3daca92b969c26794c3a0050dccf11508a08da14f459a61b")
+
+    def test_applying_it_to_the_measured_file_gives_the_committed_one(self):
+        import contextlib
+        import io
+        import tempfile
+        import repair_vllm_thinking as R
+        measured = (self.ROOT / "results/phase_v.pre_repair.json").read_bytes()
+        committed = (self.ROOT / "results/phase_v.json").read_bytes()
+        real = R.ROOT, R.RESULT, R.KEPT
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            R.ROOT, R.RESULT, R.KEPT = Path(tmp), Path(tmp) / "v.json", Path(tmp) / "kept.json"
+            try:
+                R.RESULT.write_bytes(measured)
+                for _ in range(2):          # the second run has nothing to do
+                    self.assertEqual(R.main(["--apply"]), 0)
+                    self.assertEqual((R.RESULT.read_bytes(), R.KEPT.read_bytes()), (committed, measured))
+                R.RESULT.write_bytes(measured + b"\n")          # not the file that was kept
+                with self.assertRaises(SystemExit):
+                    R.main(["--apply"])
+                self.assertEqual(R.KEPT.read_bytes(), measured)
+            finally:
+                R.ROOT, R.RESULT, R.KEPT = real
 
 
 if __name__ == "__main__":
