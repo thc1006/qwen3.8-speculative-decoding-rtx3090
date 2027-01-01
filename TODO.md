@@ -103,7 +103,8 @@ second-host addendum in `PREREGISTRATION.md`.
 
 - [x] **forced_down2** - done on both hosts and in the v2 four-build set:
       `phase_warp_forced_down2.json`, `phase_warp_forced_down2_hostB.json` and
-      `phase_warp_v2_forced_down2.json`, 150 records each. forced-down was void because its
+      `phase_warp_v2_forced_down2.json`, 150 records each. Withdrawn since (Correction 8), and the
+      v2 set's four runs all loaded the stock build (Correction 70). forced-down was void because its
       1-4 row includes width 1, and a drafter decodes one token at a time, so it perturbed every
       arm through its drafter. SASS hashing shows both original edits were surgical in the binary
       (1-4 identical for forced-up, 5-8 identical for forced-down), which is what forced the
@@ -493,8 +494,9 @@ there was omission, not misstatement.
 
       The part that can be done here is done. A record that came out byte-identical shares its
       whole trajectory with its baseline, and fitting `c` on those alone is the same-trajectory
-      comparison. It gives 0.2898 against 0.2904 for `draft-mtp` and 0.2476 against 0.2481 for
-      `draft-dflash`, 0.2 % in both, so divergence does not move the coefficient. `cost_model.py`
+      comparison. It gives 0.2898 against 0.2904 for `draft-mtp` and 0.2551 against 0.2559 for
+      `draft-dflash` (Correction 71 reads its n-max 8 arm as 7), 0.2 % and 0.3 %, so divergence does
+      not move the coefficient. `cost_model.py`
       prints it every run. The threat was real in principle and does not bite here; the replay
       mode would still be needed to say the same about anything measured *after* a fork.
 

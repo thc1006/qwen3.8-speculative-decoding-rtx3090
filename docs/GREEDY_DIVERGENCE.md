@@ -66,9 +66,10 @@ prompts, the widths it did not touch are identical on 50 of 50, the widths it di
 exactly the kernels it should and no others. But the registered prediction, that widths 5, 6 and 8 adopt the `{3,4}`
 fork positions, held on only **3** of 18 informative prompts on the A6000 and 4 of 14 on the 3090.
 
-The forced-down direction was void on its first attempt for a reason worth stating: its table row
-included width 1, and a drafter decodes one token at a time, so it perturbed every arm through its
-drafter.
+The forced-down direction is void on both attempts. The first table row included width 1, and a
+drafter decodes one token at a time, so it perturbed every arm through its drafter. The second,
+forced_down2, left widths 1 and 2 alone and still changed the width-1 baseline; it is withdrawn
+(Corrections 8 and 70).
 
 A second set, four builds from a single cmake configure with a second stock build as its control,
 was run after all four were built. llama.cpp's binaries carry an absolute RUNPATH into their build

@@ -140,8 +140,8 @@ prompt-passes**, all of which stopped on the 400-token cap, so that is agreement
 measured window rather than through a whole answer,
 so no no-speculation offset between the branches was detected here, and every DFlash2 arm is
 estimated against its same-tree baseline. That controls the branch's baseline main effect. It
-cannot rule out an interaction between the branch and the DFlash2 method itself, because
-`draft-dflash` does not exist on the master tree and so cannot be run there. Run-to-run CV within
+cannot rule out an interaction between the branch and the DFlash2 method itself, because DFlash2
+needs PR #27342 and so cannot be run on the master tree. Run-to-run CV within
 a prompt is <= 0.3 %.
 
 <details>
@@ -209,7 +209,7 @@ That difference is between two **configurations**,
 not between two drafters: every `mtp-*` arm runs the master tree and every `dflash2-*` arm runs the
 PR #27342 tree, so drafter and source tree move together. Same-tree baselines remove the branch's
 no-speculation main effect and cannot remove a branch-by-speculation-by-width interaction, because
-`draft-dflash` does not exist on master to be run there. The two curves differ by a straight line to
+DFlash2 needs that branch and cannot be run on master. The two curves differ by a straight line to
 within 1.5e-3, so the curvature they share cancels and the difference survives it. The chords are
 not shared between the two methods over the widths both cover.
 

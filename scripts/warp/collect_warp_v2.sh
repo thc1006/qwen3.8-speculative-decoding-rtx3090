@@ -46,6 +46,7 @@ try:
     C=load("results/phase_warp_v2_control.json"); C2=load("results/phase_warp_v2_control2.json")
 except Exception as e:
     print("  cannot run the guard:", e); raise SystemExit
+# the guard assumed each build loads its own libraries; Correction 70 shows all four loaded the last one
 print("\n=== the guard: two builds from one configure, no source difference ===")
 ks=sorted(set(C)&set(C2)); same=sum(1 for k in ks if C[k]==C2[k])
 print(f"  control against control2: {same}/{len(ks)} byte-identical")

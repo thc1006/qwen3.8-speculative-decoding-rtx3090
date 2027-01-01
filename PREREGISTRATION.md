@@ -6134,8 +6134,16 @@ table in a tree that had been reconfigured. It matched control on all 150 record
 included. Two statements rested on it. The "same binary" run twice (Correction 8,
 `analysis/control_determinism.txt`) was two builds of the stock table that gave the same output.
 And the reconfigured `libggml-base`, which Correction 8 gives as what changed forced_down2's
-width-1 output, changed nothing in control_repeat's. What changed forced_down2's width-1 output is
-not established; forced_down and forced_down2 stay withdrawn.
+width-1 output, changed nothing in control_repeat's.
+
+What changed forced_down2's width-1 output has a likely route, not tested on a GPU. For a context
+checkpoint, llama-server at c060ca9 processes the last 4 prompt tokens as a batch of their own
+when the model needs checkpoints (`tools/server/server-context.cpp`). This model does: every
+request with progress lines in `results/server_logs`, on the model these runs used, ends its last
+progress line 4 tokens short of the prompt total. So every arm, the baseline included, also runs
+the width-4 kernel on its prompt, which forced_down and forced_down2 edit and forced_up does not.
+Correction 7, Correction 8 and `analysis/control_determinism.txt` read a width-1 request as running
+width-1 code only. forced_down and forced_down2 stay withdrawn.
 
 So the warp count does change the output at the widths it is edited for, and whether it decides
 where the arms diverge is open. The deposited v1.0.0 and v1.0.4 carry the four-build reading. The
@@ -6144,15 +6152,16 @@ correction.
 
 ## Correction 71, 2027-01-01: DFlash2's n-max 8 arm ran at 7
 
-`draft-dflash` cannot draft past its trained block: asked for n-max 8, the server cut it to 7 and
-said so in every pass (`results/server_logs/pass0*_dflash2-n8.log`, "requested draft size
-(n_max=8, n_min=0) exceeds the trained block size 8 -- clamping to 7"). The arm's 75 records repeat
-Phase A's `dflash2-n7` records on the same prompts and passes, output, drafted and accepted counts
-alike. The results keep the requested 8, and every analyser read it.
+The DFlash2 drafter's trained block holds 8 tokens, and `draft-dflash` drafts at most 7 with it.
+Asked for n-max 8, the server cut it to 7 and said so in every pass
+(`results/server_logs/pass0*_dflash2-n8.log`, "requested draft size (n_max=8, n_min=0) exceeds the
+trained block size 8 -- clamping to 7"). The arm's 75 records repeat Phase A's `dflash2-n7` records
+on the same prompts and passes, output, drafted and accepted counts alike. The results keep the
+requested 8, and every analyser read it.
 
 `harness/speclen.n_max_run` now gives 7 to the analysers, and `harness/server.py` stops an arm
-whose server cuts the requested size to anything other than what the analysers would read. What
-changes:
+whose server logs a cut of the requested size to anything other than what the analysers would read.
+What changes:
 
 - DFlash2's ladder has widths 3, 5, 7 and 8, not 3, 5, 7 and 9. Its fit over them gives
   c = 0.2559 (0.2481 over 3, 5 and 7), and the difference from MTP on the widths both cover

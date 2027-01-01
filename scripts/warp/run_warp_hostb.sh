@@ -10,7 +10,7 @@
 # Differences from the host C run, both deliberate:
 #
 #   - The build check hashes libggml-cuda.so, not llama-server. llama-server is a 17 KB wrapper
-#     that dlopens the backend, so it is byte-identical in all three builds; host C's build log
+#     that links the backend and finds it by RUNPATH, so it is byte-identical in all three builds; host C's build log
 #     hashed it and reported three matching builds, which would have looked exactly the same had
 #     the patch silently failed to apply. Each build is also required to differ from the one
 #     before it.

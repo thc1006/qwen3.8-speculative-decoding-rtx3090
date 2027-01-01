@@ -2,7 +2,7 @@
 
 > **Scope note on the method comparison.** The `mtp-*` arms in every ladder here run llama.cpp
 > master and the `dflash2-*` arms run the PR #27342 branch. Drafter and source tree therefore vary
-> together, and no arm exists that separates them: `draft-dflash` cannot be run on master at all.
+> together, and no arm exists that separates them: DFlash2 needs PR #27342 and cannot be run on master.
 > Any difference in `c` between the two is a **reduced-form difference between two pinned
 > configurations**, not a drafter-specific marginal cost. The same-tree baselines remove the
 > branch's no-speculation main effect and nothing more. This document said nothing about the trees

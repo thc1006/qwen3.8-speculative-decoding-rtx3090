@@ -74,7 +74,7 @@ def is_exact(rec):
     return bool((rec.get("timings") or {}).get("draft_n_verif_steps"))
 
 
-# The DFlash2 drafter's trained block holds 8 tokens, and the server cuts a larger n-max to 7,
+# The DFlash2 drafter's trained block holds 8 tokens, and the server cuts an n-max above 7 to 7,
 # saying so in its log: "requested draft size (n_max=8, n_min=0) exceeds the trained block size 8
 # -- clamping to 7" (results/server_logs/pass0*_dflash2-n8.log). The records keep the requested
 # value, so the analysers read the one that ran through here. Correction 71.

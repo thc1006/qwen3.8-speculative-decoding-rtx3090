@@ -302,7 +302,7 @@ The completed ladder shares widths 3, 5, 7 and 8. Fitted there, `c` is **0.3027*
 **0.2559** for DFlash2 and the difference is **-0.0468 [-0.0480, -0.0456]**. The two `k(w)` curves
 differ by a straight line to within 1.5e-3, so whatever curvature they carry is shared and cancels
 out of the comparison. Part of the marginal cost moves with the **configuration** -- drafter and
-source tree together, since `draft-dflash` does not exist on master and no arm separates them.
+source tree together, since DFlash2 needs PR #27342, cannot be run on master, and no arm separates them.
 It is not a drafter-specific marginal cost, and `docs/COST_MODEL.md` states the same scope.
 
 `k0` on those same shared widths is **0.8298** against 0.9200. (MTP's fit over its own full

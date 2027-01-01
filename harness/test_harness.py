@@ -703,8 +703,9 @@ class TestAlgebraicInvariants(unittest.TestCase):
 
         On phase_nmax the two drafters match to 0.00 columns at widths 3, 5, 7 and 8 and agree on
         25 of 25 prompts at each. dflash2-n8 ran at 7 (Correction 71); read as width 9, it was
-        compared with mtp-n8, 7.94 columns against 8.93 across MMVQ_MAX_BATCH_SIZE, on 8 of 25
-        prompts, and printed as the width account failing. The control had never applied there.
+        compared with mtp-n8, 7.94 columns against 8.93, across MMVQ_MAX_BATCH_SIZE. They agreed on 8
+        of 25 prompts, and that was printed as the width account failing. The control had never applied
+        there.
         """
         import width_groups as W
         code = "\n".join(l for l in inspect.getsource(W).splitlines()
@@ -4253,7 +4254,7 @@ class TheWarpInterventionReadingsAreTheRecords(unittest.TestCase):
         d = json.loads((self.ROOT / "results" / f"{name}.json").read_text(encoding="utf-8"))
         return {(r["arm"], r["prompt"]): r["text"] for r in d["records"]}
 
-    def test_each_build_with_its_own_libraries_changed_output_at_the_edited_widths_alone(self):
+    def test_forced_up_of_the_first_set_changed_output_at_the_widths_it_edits_alone(self):
         for suffix, changed in (("", 60), ("_hostB", 63)):
             control = self.texts(f"phase_warp_control{suffix}")
             forced = self.texts(f"phase_warp_forced_up{suffix}")
