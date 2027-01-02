@@ -13,9 +13,10 @@
 #
 #   control       stock                            1-4 -> 4, 5-8 -> 2
 #   forced_up     high widths take the low count   5-8 -> 4
-#   forced_down2  low widths take the high count   3,4 -> 2, with 1,2 left at 4 for the drafter.
-#                                                  The baseline also runs width 4, on the last 4
-#                                                  tokens of each prompt (Correction 70)
+#   forced_down2  low widths take the high count   3,4 -> 2, with 1,2 left at 4 for the drafter's
+#                                                  one-token steps. The baseline also runs width 4,
+#                                                  on the last 4 tokens of each prompt (Correction
+#                                                  70), and the drafter decodes every target batch
 #   control2      stock again, no source change    the guard
 #
 # control2 exists because nothing in the earlier design could have caught what went wrong. Two
