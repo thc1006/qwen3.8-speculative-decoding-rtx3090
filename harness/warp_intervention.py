@@ -217,10 +217,12 @@ def score(tag, control_forks, forced_forks, control_by, forced_by, table,
             print("  positions for widths it did not touch. The intervention is not clean;")
             print("  something else in the build differs, and nothing is concluded until that is")
             print("  found.\" Widths %s carry the stock warp count in both builds and still" % untouched)
-            print("  produce different output, so the warp count is not the only thing the edit")
-            print("  changed. Control and forced-up agree byte for byte at every width forced-up")
-            print("  left alone, so the build process itself is deterministic and the effect is")
-            print("  specific to this edit.")
+            print("  produce different output.")
+            if table[4] != stock[4]:
+                print("  Those arms also run width 4, on the last 4 tokens of each prompt, which this")
+                print("  build edits (Correction 70), so this does not show that the edit changed")
+                print("  anything but the warp count.")
+            print("  Control and forced-up agree byte for byte at every width forced-up left alone.")
         return
     if not ok_effect:
         print("\n  The build differs but produced no output change at the widths it edited.")

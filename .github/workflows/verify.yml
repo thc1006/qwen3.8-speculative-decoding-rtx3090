@@ -43,7 +43,9 @@ jobs:
         # to do with the change being pushed. The gate's own comment names 3.11.1 as the version
         # the committed figures are byte-reproducible under; this is that version, written down
         # where pip can act on it. Correction 65.
-        run: python -m pip install --quiet "matplotlib==3.11.1" pyyaml
+        # Pillow writes the PNG bytes and is pinned for the same reason: 13.1.0, released
+        # 2027-01-02, encodes all sixteen differently from 13.0.0, with the same pixels.
+        run: python -m pip install --quiet "matplotlib==3.11.1" "pillow==13.0.0" pyyaml
 
       - name: Test suite
         run: cd harness && python test_harness.py

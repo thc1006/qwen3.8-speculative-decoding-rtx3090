@@ -10,9 +10,11 @@ other. DFlash2 would add the two-drafter control but needs a second tree, and th
 not need it.
 
 The build is selected by QWEN_WARP_BUILD, which names a directory under warp/ holding a
-llama-server and the libggml-cuda.so it was built against. The baseline runs in every build and
-must come out byte-identical: width 1 maps to four warps in all three tables, so if the baseline
-moves, the builds differ by more than the table and nothing else here can be read.
+llama-server and the libggml-cuda.so it was built against. The baseline runs in every build. It was
+read as width-1 code only, so that a moved baseline would mean the builds differ by more than the
+table. Correction 70: it also runs width 4, on the last 4 tokens of each prompt, which the
+forced-down tables edit and the forced-up table does not. The first forced-down table also set
+width 1 to two warps (Correction 5).
 """
 import os
 from pathlib import Path
@@ -37,6 +39,7 @@ COMMON_ARGS = [
 ]
 
 ARMS = [
+    # the note is the design as run, and the result files record it; see the docstring above
     Arm("baseline", [], tree="warp",
         note="width 1, four warps in every build; must be byte-identical across the three"),
     Arm("mtp-n2", ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"],

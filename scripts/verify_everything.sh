@@ -424,7 +424,7 @@ if [ -n "$PYFIG" ]; then
   # plotting stack, and when 3.11.2 changed all sixteen figures the log said only "a figure is not
   # what its plot script draws now" -- true, and useless for telling a real change from a new
   # matplotlib. Correction 65.
-  echo "   renderer: $("$PYFIG" -c 'import matplotlib; print("matplotlib", matplotlib.__version__)' 2>/dev/null || echo 'matplotlib version unknown')"
+  echo "   renderer: $("$PYFIG" -c 'import matplotlib, PIL; print("matplotlib", matplotlib.__version__, "pillow", PIL.__version__)' 2>/dev/null || echo 'renderer version unknown')"
   before=$(git status --porcelain analysis/*.png)
   marker=$(mktemp)
   run_fig() {

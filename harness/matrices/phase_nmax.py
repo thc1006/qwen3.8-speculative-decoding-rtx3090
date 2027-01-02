@@ -68,7 +68,8 @@ for _n in (2, 4, 6, 8):
         ["--spec-type", "draft-dflash", "--spec-draft-n-max", str(_n),
          "-md", str(DFLASH2_Q4)],
         tree="pr27342", expects_drafter=True,
-        note=f"n-max {_n} -> verification width {_n + 1}; four widths so c is fitted, not assumed",
+        # the DFlash2 drafter drafts at most 7, so n-max 8 runs at width 8 (Correction 71)
+        note=f"n-max {_n} -> verification width {min(_n, 7) + 1}; four widths so c is fitted, not assumed",
     ))
 
 BASELINE_MAP = {a.name: ("baseline@pr27342" if a.tree == "pr27342" else "baseline@master")

@@ -140,8 +140,8 @@ prompt-passes**, all of which stopped on the 400-token cap, so that is agreement
 measured window rather than through a whole answer,
 so no no-speculation offset between the branches was detected here, and every DFlash2 arm is
 estimated against its same-tree baseline. That controls the branch's baseline main effect. It
-cannot rule out an interaction between the branch and the DFlash2 method itself, because
-`draft-dflash` does not exist on the master tree and so cannot be run there. Run-to-run CV within
+cannot rule out an interaction between the branch and the DFlash2 method itself, because DFlash2
+needs PR #27342 and so cannot be run on the master tree. Run-to-run CV within
 a prompt is <= 0.3 %.
 
 <details>
@@ -198,25 +198,25 @@ the number of positions one target forward pass scores. They are defined here be
 generated table of what each phase may not claim uses all four without them having been said.
 
 `speedup = mean_len / k`, with `k(w) = k0 + c*(w-1)` fitted inside the MMVQ dispatch path. On the
-completed ladder that is **c = 0.2904** for `draft-mtp` over widths 2-8 and **0.2481** for
-`draft-dflash` over 3, 5 and 7. `k(w)` is curved, so a slope is a chord and two chords over
-different width ranges are not the same quantity; compared on the widths both cover, 3, 5 and 7,
-MTP refits to **0.2954** and the difference is **-0.0473 [-0.0489, -0.0456]**. That middle value
-matters to anyone checking the arithmetic: 0.2904 and 0.2481 differ by 0.0423, and the reported
-0.0473 is the matched-width comparison, not the difference of the two headline coefficients.
+completed ladder that is **c = 0.2904** for `draft-mtp` over widths 2-8 and **0.2559** for
+`draft-dflash` over 3, 5, 7 and 8. `k(w)` is curved, so a slope is a chord and two chords over
+different width ranges are not the same quantity; compared on the widths both cover, 3, 5, 7 and 8,
+MTP refits to **0.3027** and the difference is **-0.0468 [-0.0480, -0.0456]**. That middle value
+matters to anyone checking the arithmetic: 0.2904 and 0.2559 differ by 0.0345, and the reported
+0.0468 is the matched-width comparison, not the difference of the two headline coefficients.
 
 That difference is between two **configurations**,
 not between two drafters: every `mtp-*` arm runs the master tree and every `dflash2-*` arm runs the
 PR #27342 tree, so drafter and source tree move together. Same-tree baselines remove the branch's
 no-speculation main effect and cannot remove a branch-by-speculation-by-width interaction, because
-`draft-dflash` does not exist on master to be run there. The two curves differ by a straight line to
-within 2.4e-4, so the curvature they share cancels and the difference survives it. The chords are
+DFlash2 needs that branch and cannot be run on master. The two curves differ by a straight line to
+within 1.5e-3, so the curvature they share cancels and the difference survives it. The chords are
 not shared between the two methods over the widths both cover.
 
-A configured n-max of 8 puts the
-requested width at 9, past `MMVQ_MAX_BATCH_SIZE`; what each method actually fills there differs
-(draft-mtp 8.93 columns of 9, draft-dflash 7.94), so that point is analysed separately per method
-rather than labelled as one boundary crossing.
+A configured n-max of 8 puts MTP's
+requested width at 9, past `MMVQ_MAX_BATCH_SIZE`, and it fills 8.93 columns there. DFlash2 was
+asked for 8 and ran 7, one less than its trained block of 8 (Correction 71), so its width-8 point stays inside the
+kernel and is fitted with the rest.
 
 Phase M fitted the same method on a 35B-A3B MoE and a 27B dense target in one session and is
 **excluded from this section**: its `mean_len` derivation fails `cost_model.py`'s own integrity
@@ -228,10 +228,10 @@ targets.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="analysis/plot_dispatch_boundary_dark.png">
   <img alt="Cost of one verification step against verification width, for draft-mtp over widths
-  2 to 8 and draft-dflash over 3, 5 and 7. Both are close to straight, fitted at c = 0.2904 and
-  c = 0.2481 with r-squared above 0.994. A vertical rule marks MMVQ_MAX_BATCH_SIZE = 8; the
-  width-9 points are drawn as open markers, excluded from the fits, and sit 26 % and 7 % below
-  the line the widths under the limit define." src="analysis/plot_dispatch_boundary.png">
+  2 to 8 and draft-dflash over 3, 5, 7 and 8. Both are close to straight, fitted at c = 0.2904 and
+  c = 0.2559 with r-squared above 0.995. A vertical rule marks MMVQ_MAX_BATCH_SIZE = 8; MTP's
+  width-9 point is drawn as an open marker, excluded from its fit, and sits 26 % below the line
+  the widths under the limit define." src="analysis/plot_dispatch_boundary.png">
 </picture>
 
 This is the completed ladder. `plot_cost_model.png`
@@ -257,8 +257,10 @@ The first-divergence signatures form stable groups by effective verification wid
 drafter, **{3,4} and {5,6,8} at both caps**. Widths are grouped only on prompts where both actually
 diverged: at 400 that was 19-20 of 25 prompts per pair, at 1600 it is 23 of 25 for widths 3 and 4
 and all 25 for the rest, so the larger budget leaves the same partition resting on more evidence.
-The four-build intervention still falsifies the tested `calc_nwarps` change as the cause of the
-grouping.
+Whether the tested `calc_nwarps` change causes the grouping is open: the forced-up build, run with
+its own libraries, changed output at the widths it edits but moved the fork positions as predicted on
+few prompts, the forced-down builds are void, and the four-build set that appeared to rule it out
+loaded one build (Correction 70).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="analysis/plot_width_partition_dark.png">
@@ -330,7 +332,7 @@ records sat in `results/phase_b.json`, and it never mentioned Phase R, which has
 | R | 1125 records, complete, 0 incidents | within-run contrasts reported |
 | R2 | 1575 records, complete, 0 incidents | within-run contrasts reported |
 | V | 75 records, complete, 6 incidents | **not evaluable** -- both MTP arms fail during server start on 24 GiB; the baseline served |
-| warp | 1950 records over 13 files, complete, 0 incidents | control -- four builds of one revision differing only in the GENERIC warp table, plus an A6000 replication |
+| warp | 1950 records over 13 files, complete, 0 incidents | control -- builds of one revision differing only in the GENERIC warp table, on an A6000 and a 3090; the four-build set loaded one build (Correction 70) |
 | E | 450 records, complete, 0 incidents | control -- power limit is the load lever -- 420, 250 and 150 W -- because at stock every arm sits between 409.8 and 415.7 W, 97.6 to 99.0 % of the cap, and a load-dependent instrument error cannot be separated from a constant one when the load never changes |
 | E2 | 450 records, complete, 0 incidents | control -- Phase E re-run with the spread of the power trace recorded. The three earlier candidates were each tested against a proxy because the record carried no spread; `power_max_w - power_mean_w` is `cap - mean` while the card sits at its limit, and understated the true spread by a factor of two |
 | E3 | 450 records over 9 files, complete, 0 incidents | control -- Phase E's two 420 W arms re-run at three sampler periods over three rounds with the order rotated. `power.draw` is a one-second rolling average whatever rate it is queried at and `power.draw.instant` is not, so refining the grid separates a real energy difference from what trapezoidal integration does to two signals with different frequency content |
@@ -364,7 +366,7 @@ these are the wider constraints those wordings came from.
 | R | a roofline or per-kernel bottleneck attribution: these are response measurements<br>independent clock effects: this phase moves them through a power cap |
 | R2 | a roofline or per-kernel bottleneck attribution |
 | V | an engine-isolated comparison: engine, quantization, checkpoint format and, on 20 of 25 prompts, thinking mode differ together<br>a depth-specific engine limitation from the k=2 failure: it is the same allocation failing |
-| warp | generalisation past the tested table, devices, quantized kernels and prompts |
+| warp | generalisation past the tested table, devices, quantized kernels and prompts<br>that forcing the warp count leaves the output unchanged: the runs that showed it loaded one build |
 | E | a speedup or efficiency figure: the 250 W and 150 W arms exist to put the instruments under three loads, not because anyone would run the card there<br>an absolute energy calibration: two instruments agreeing bounds their mutual consistency, not their accuracy against an external meter<br>a generalisation of the counter's agreement past this card, this driver and windows read exactly twice |
 | E2 | a speedup or efficiency figure: the arms exist to put the instruments under three loads<br>a mechanism for the offset: this phase refuted a fourth candidate and identified none<br>reading the pooled correlations as within-arm ones; the two disagree, and for mean power they disagree in sign |
 | E3 | a speedup or efficiency figure: the arms exist to vary the sampler, and under --passes 1 the arm order does not rotate, so arm and position within an invocation are collinear<br>a difference in thermal behaviour between the two arms, for the same reason<br>a mechanism for the offset: this phase settles which reading is wrong, not why the averaging loses what it loses<br>generalising the counter's agreement past this card, this driver and windows read exactly twice |

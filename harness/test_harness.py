@@ -425,7 +425,7 @@ class TestAlgebraicInvariants(unittest.TestCase):
     def test_an_incomplete_result_is_announced(self):
         """A table in the README was filled from a file the run was still appending to.
 
-        phase_nmax at 1025 of 1050 gave a DFlash2 coefficient of 0.2479; finished it gives 0.2481.
+        phase_nmax at 1025 of 1050 gave a DFlash2 coefficient of 0.2479; finished it gave 0.2481, both over widths 3, 5 and 7.
         Small enough to survive review and wrong, and nothing said the file was short.
         """
         import completeness as CO
@@ -701,11 +701,11 @@ class TestAlgebraicInvariants(unittest.TestCase):
     def test_the_width_control_checks_they_verified_at_the_same_width(self):
         """n_max is what was asked for. The width verified is one plus what the drafter proposed.
 
-        On phase_nmax the two drafters match to 0.00 columns at widths 3, 5 and 7 and agree on
-        25 of 25 prompts at each. At width 9 DFlash2 fills 87 % of its budget and MTP 99 %, so
-        they verify at 7.94 and 8.93 columns, one inside MMVQ_MAX_BATCH_SIZE and one past it,
-        and they agree on 8 of 25. That was printed as the width account failing. The control
-        had never applied there.
+        On phase_nmax the two drafters match to 0.00 columns at widths 3, 5, 7 and 8 and agree on
+        25 of 25 prompts at each. dflash2-n8 ran at 7 (Correction 71); read as width 9, it was
+        compared with mtp-n8, 7.94 columns against 8.93, across MMVQ_MAX_BATCH_SIZE. They agreed on 8
+        of 25 prompts, and that was printed as the width account failing. The control had never applied
+        there.
         """
         import width_groups as W
         code = "\n".join(l for l in inspect.getsource(W).splitlines()
@@ -719,21 +719,20 @@ class TestAlgebraicInvariants(unittest.TestCase):
                       "verification step, not from the flag")
 
     def test_the_partition_is_not_reported_as_causal(self):
-        """The forced-warp intervention has run and the observational verdict predates it.
+        """The forced-warp intervention has run and does not settle the cause.
 
-        The partition matches calc_nwarps exactly. Forcing that table moves the kernel by up to
-        26.68 % of its runtime and moves no output byte in 150 records per direction, with SASS
-        showing the edit reached only the kernels at the edited ncols_dst and dispatch showing
-        Ampere runs them. A mechanism that cannot change the text cannot change where two texts
-        diverge.
+        The partition matches calc_nwarps exactly. The forced-up build, which loaded its own
+        libraries, changed output at the widths it edits, but the fork positions followed the edit
+        on 3 of 18 and 4 of 14 informative prompts; the forced-down builds are void, and the
+        four-build set that moved no byte loaded one build in all four runs (Correction 70).
         """
         import width_groups as W
         code = inspect.getsource(W)
         self.assertNotIn("H8 SUPPORTED. The partition is exactly the warp-count table.", code,
-                         "that sentence asserts a cause the intervention refuted")
+                         "that sentence asserts a cause the intervention does not establish")
         self.assertIn("H8 IS NOT A CAUSAL CLAIM", code)
-        self.assertIn("warp_intervention_v2", code,
-                      "the verdict should point at the evidence that settled it")
+        self.assertNotIn("moves no output byte", code, "that was the four-build set, which loaded one build")
+        self.assertIn("Correction 70", code, "the verdict should point at the record of it")
 
     def test_fork_agreement_separates_family_from_width(self):
         """The caption asks for drafters sharing ONLY their width, and the count included arms
@@ -2460,15 +2459,14 @@ class TestSlopesAreComparedOnSharedWidths(unittest.TestCase):
 
     `k(w)` is curved -- every fit in this study extrapolates below the floor a zero-depth cycle
     must cost -- so a slope is a CHORD, and a chord over widths 3 to 7 is a different number from
-    a chord over 2 to 8. phase_nmax fits draft-dflash on {3,5,7} and draft-mtp on {2..8} and the
-    reported difference moves from -0.0424 to -0.0473 when the ranges are matched, 11.6 % larger.
-    (This said "a sixth" until 2026-09-01, which is 16.7 % and overstates the move by nearly half.) Phase A is worse: {5,8} against {3,4,6}, which share NO width at all, and its
+    a chord over 2 to 8. phase_nmax fits draft-dflash on {3,5,7,8} and draft-mtp on {2..8} and the
+    reported difference moves from -0.0345 to -0.0468 when the ranges are matched, 36 % larger. Phase A is worse: {5,8} against {3,4,6}, which share NO width at all, and its
     "the two coefficients agree to 1.7 %" compared chords of disjoint arcs.
 
     The second half is the shape check. Comparing each fit's width residual separately and adding
-    them in quadrature treats shared curvature as independent noise: on phase_nmax the two arms'
-    residuals over {3,5,7} are +0.0209/-0.0418/+0.0209 and +0.0210/-0.0420/+0.0210, the same
-    number twice, and the difference of the two curves is straight to 2.4e-4. Adding those in
+    them in quadrature treats shared curvature as independent noise: on phase_nmax the difference of
+    the two arms' curves over {3,5,7,8} is straight to 1.5e-3, against per-arm residuals of up to
+    0.05. Adding those in
     quadrature inflated the bound twentyfold and produced a retraction that was itself wrong
     (PREREGISTRATION.md Corrections 13 and 14).
     """
@@ -2626,8 +2624,9 @@ class TestVerificationWidthIsBracketed(unittest.TestCase):
     return it.
 
     The same bracket decides which kernel an arm took, and there the old code and the prose
-    disagreed from the same data: `dflash2-n8` brackets [7.94, 9.00] across MMVQ_MAX_BATCH_SIZE of
-    8, the fit called it off-path on the 9, and docs/COST_MODEL.md called it on-path on the 7.94.
+    disagreed from the same data: `dflash2-n8` was bracketed [7.94, 9.00] across MMVQ_MAX_BATCH_SIZE
+    of 8, the fit called it off-path on the 9, and docs/COST_MODEL.md called it on-path on the 7.94.
+    It ran at n-max 7, width 8 (Correction 71).
     """
 
     @staticmethod
@@ -4192,12 +4191,12 @@ class TestReadmeSaysWhatTheArtifactsSay(unittest.TestCase):
         claims = ("not the architecture", "sign belongs to the drafting method",
                   "rules out a large architecture effect", "flag was accepted and did nothing",
                   "flag was ignored", "no quantization anywhere", "the cost is linear",
-                  "costs a fixed c", "rules out warp count")
+                  "costs a fixed c", "rules out warp count", "warp count is out",
+                  "moves no output byte", "changes no output byte")
         marks = ("withdraw", "Withdraw", "used to read", "an earlier version", "earlier draft",
                  "no longer", "retract")
         # Markdown was the whole of this check, and "rules out warp count" -- on this very list,
-        # withdrawn because every one of the six warp reports is either COMPARISON VOID or says
-        # the edited table row never reached the kernel -- survived in the caption of
+        # withdrawn because no warp report had then supported it -- survived in the caption of
         # plot_width_partition.png, which is the figure the README leads a section with. The
         # documents were clean; the picture was not. The prose surfaces built for the attribution
         # checks are reused here rather than restated, so the two cannot drift apart.
@@ -4242,6 +4241,68 @@ class TestReadmeSaysWhatTheArtifactsSay(unittest.TestCase):
         """Every request stops at the token cap, so a match inside it is right-censored."""
         self.assertNotIn("Byte-identical output against each rung's own baseline", self.readme)
         self.assertNotIn("no quantization anywhere in the target", self.readme)
+
+
+class TheWarpInterventionReadingsAreTheRecords(unittest.TestCase):
+    """Correction 70: the builds that loaded their own libraries changed output at the edited
+    widths; the four-build set gave the same output as control in every run."""
+
+    ROOT = Path(__file__).resolve().parents[1]
+    WIDTH = {"baseline": 1, "mtp-n2": 3, "mtp-n3": 4, "mtp-n4": 5, "mtp-n5": 6, "mtp-n7": 8}
+
+    def texts(self, name):
+        d = json.loads((self.ROOT / "results" / f"{name}.json").read_text(encoding="utf-8"))
+        return {(r["arm"], r["prompt"]): r["text"] for r in d["records"]}
+
+    def test_forced_up_of_the_first_set_changed_output_at_the_widths_it_edits_alone(self):
+        for suffix, changed in (("", 60), ("_hostB", 63)):
+            control = self.texts(f"phase_warp_control{suffix}")
+            forced = self.texts(f"phase_warp_forced_up{suffix}")
+            self.assertEqual(set(control), set(forced))
+            differ = [k for k in control if control[k] != forced[k]]
+            self.assertEqual({self.WIDTH[a] for a, _ in differ}, {5, 6, 8})
+            self.assertEqual(len(differ), changed)
+
+    def test_the_four_build_set_gave_one_output(self):
+        control = self.texts("phase_warp_v2_control")
+        self.assertEqual(len(control), 150)
+        for build in ("control2", "forced_up", "forced_down2"):
+            with self.subTest(build=build):
+                self.assertEqual(self.texts(f"phase_warp_v2_{build}"), control)
+
+
+class AClampedDraftSizeIsNotTheOneAskedFor(unittest.TestCase):
+    """Correction 71: DFlash2's n-max 8 ran at 7."""
+
+    MD = "models/dflash2/Qwen3.8-27B-DFlash2-Q4_K_M.gguf"
+
+    def test_the_analysers_read_the_value_that_ran(self):
+        import speclen
+        asked = ["--spec-type", "draft-dflash", "--spec-draft-n-max", "8", "-md", self.MD]
+        self.assertEqual(speclen.n_max_run(asked), 7)
+        self.assertEqual(speclen.n_max_run(["--spec-type", "draft-mtp", "--spec-draft-n-max", "8"]), 8)
+        self.assertEqual(speclen.n_max_run(asked[:3] + ["4", "-md", self.MD]), 4)
+        self.assertIsNone(speclen.n_max_run([]))
+        # the limit of 7 is this drafter's; another is read as asked, and server.py stops it if cut
+        self.assertEqual(speclen.n_max_run(asked[:5] + ["models/x/Other-DFlash2-Q4_K_M.gguf"]), 8)
+
+    def test_the_server_log_line_stops_the_arm(self):
+        import server
+        line = ("common_speculative_impl_draft_dflash: requested draft size (n_max=8, n_min=0) exceeds "
+                "the trained block size 8 -- clamping to 7")
+
+        class Handle:
+            def log_text(self):
+                return "CMD: llama-server\n" + line + "\nsrv load_model: loaded draft model\n"
+
+        asked = ["--spec-type", "draft-dflash", "--spec-draft-n-max", "8", "-md", self.MD]
+        mtp = ["--spec-type", "draft-mtp", "--spec-draft-n-max", "8"]
+        for flags in (mtp, asked[:3] + ["10", "-md", "models/other.gguf"], None):
+            with self.subTest(flags=flags), self.assertRaisesRegex(server.ServerError,
+                                                                   "changed the requested draft size"):
+                server.assert_drafter_loaded(Handle(), "arm", flags)
+        # the arm the matrix asks for at 8, which the analysers read as 7, still runs
+        self.assertIn("loaded draft model", server.assert_drafter_loaded(Handle(), "dflash2-n8", asked))
 
 
 class TestCompletenessIsNotDerivedFromWhatIsThere(unittest.TestCase):

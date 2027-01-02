@@ -28,7 +28,7 @@ second-host addendum in `PREREGISTRATION.md`.
 - [x] **Phase KV** - the f16 control for the width partition.
 - [x] **Cost model** - `k = k0 + c(w-1)`. The earlier reading, that `c` agrees to 1.6 % across
   two unrelated drafters, is **withdrawn**: it compared chords over disjoint width ranges.
-  On the widths both cover the two differ by -0.0473 [-0.0489, -0.0456], and that is a
+  On the widths both cover the two differ by -0.0468 [-0.0480, -0.0456], and that is a
   difference between two pinned configurations rather than between two drafters
   (`docs/COST_MODEL.md`).
       Rejection-cost hypothesis registered and reported unsupported.
@@ -53,33 +53,24 @@ second-host addendum in `PREREGISTRATION.md`.
 - [x] **RH2 cross-host replication** (host B) - done. `phase_a_hostB.json`, 175 records: partition
       clean 25/25, groups differ on 14, fork positions identical to host A on all 25 prompts.
 - [x] **Forced-warp replication** (host B) - complete; it reproduced the A6000's pattern,
-  including the failure now attributed to a cmake reconfigure. - the same builds on the second
-  3090.
+  including a failure attributed at the time to a cmake reconfigure; Correction 70 gives a likely
+  route instead, not tested on a GPU. - the same builds on the second 3090.
       control done, forced-up running, then the original forced-down and then forced_down2. The
       A6000 result is one device and the two 3090s agree on fork positions where the A6000 does
       not, so this separates a property of the table from one of that card.
-- [x] **Forced-warp intervention, v2 four-build set** - complete 2026-08-25 11:52 on the A6000.
-      All four at 150/150. The registered prediction failed in both directions, and the failure is
-      a null rather than a void: the intervention had no effect at all.
+- [x] **Forced-warp intervention, v2 four-build set** - run 2026-08-25 on the A6000, 150 records
+      per build. **Withdrawn 2027-01-01 (Correction 70):** all four runs loaded the last build,
+      stock, through the absolute RUNPATH, so its end-to-end readings compare stock with stock. The
+      output and speed conclusions drawn from it are withdrawn, among them that the edited kernel is
+      at most about 4 % of decode time. The forced-up build that loaded its own libraries changed
+      output at the widths it edits and left open whether the warp count causes the grouping.
 
-      The build gates that voided v1 all hold here. `libggml-base` is identical across the four
-      (67f70901eb8c485f), so no cmake reconfigure moved the CPU-side library. control and control2
-      are byte-identical in `libggml-cuda`, and their SASS is identical in 0 of 6202 kernels
-      differing, and their 150 outputs match byte for byte. That is the control the v1 set never
-      had, and it is what makes a difference from a forced build attributable to the table.
-
-      The edit reached the machine code and only there. Hashing every kernel: forced_up differs
-      from control in 92 of 6202, all 92 `mul_mat_vec_q`, template ints {5,6,7,8} at 23 quant
-      types each; forced_down2 differs in 46, all `mul_mat_vec_q`, {3,4} at 23 each. So the
-      registered reading "the edited table row never reached the kernel" is refuted.
-
-      What is left is that the warp count changes nothing observable. Output: 0 of 75 records
-      differ for forced_up, 0 of 50 for forced_down2. Throughput: every forced-vs-control delta
-      sits inside the control-vs-control2 band, which is +/-1 %. The warp count is not what puts
-      the verification widths into two groups.
-
-      The microbenchmark settled which of those it was, and it was the second. Correction: the
-      earlier reading here, that the warp count does not matter for this workload, was wrong.
+      The build gates checked the copied files, not what the runs loaded. On those files
+      `libggml-base` is identical across the four
+      (67f70901eb8c485f), control and control2 are byte-identical in `libggml-cuda` with 0 of 6202
+      kernels differing in SASS, forced_up differs from control in 92 of 6202, all 92
+      `mul_mat_vec_q` at template ints {5,6,7,8} with 23 quant types each, and forced_down2 in 46,
+      all `mul_mat_vec_q` at {3,4}.
 
       `test-backend-ops perf -o MUL_MAT` on the A6000, the same four binaries swapped by
       directory, 184 timed cases each. Its MUL_MAT sweep varies `n`, which is ncols_dst, over
@@ -95,22 +86,8 @@ second-host addendum in `PREREGISTRATION.md`.
                   8     -0.01 %    +26.68 %       +0.00 %   forced_up
                 512     -0.10 %     -0.04 %       -0.09 %   not MMVQ
 
-      control2 sets the floor at 0.17 % median absolute deviation, 0.97 % at the 95th percentile,
-      which is about six times tighter than the end-to-end run. Each forced build moves only the
-      widths it edited and nothing else.
-
-      So the warp count changes this kernel a great deal, and changes the output not at all. That
-      is a stronger statement than the one it replaces. Fork positions are a property of the text,
-      and a build that runs 26.68 % slower at width 8 emitted the same bytes on all 150 records,
-      so MMVQ's accumulation does not depend on how the reduction is split across warps. A
-      mechanism that cannot change the output cannot change where two outputs diverge, and the
-      warp count is out as an explanation of the width grouping on those grounds rather than on a
-      measured absence.
-
-      It also bounds what the end-to-end null was measuring. A 26.68 % change in the width-8
-      kernel moved decode by less than the rebuild noise, so that kernel is at most about 4 % of
-      decode time, which fits: at n_max 7 the drafter runs seven times at ncols_dst 1 for one
-      verification at width 8, and every pass carries attention and the rest besides.
+      control2 sets the floor at 0.17 % median absolute deviation, 0.97 % at the 95th percentile.
+      Each forced build moves only the widths it edited.
 
       Still no upstream PR. What the data says about the table is that its choice of two warps at
       widths 5 to 8 is right on the one sm_86 card the microbenchmark ran on, since four costs
@@ -127,7 +104,8 @@ second-host addendum in `PREREGISTRATION.md`.
 
 - [x] **forced_down2** - done on both hosts and in the v2 four-build set:
       `phase_warp_forced_down2.json`, `phase_warp_forced_down2_hostB.json` and
-      `phase_warp_v2_forced_down2.json`, 150 records each. forced-down was void because its
+      `phase_warp_v2_forced_down2.json`, 150 records each. Withdrawn since (Correction 8), and the
+      v2 set's four runs all loaded the stock build (Correction 70). forced-down was void because its
       1-4 row includes width 1, and a drafter decodes one token at a time, so it perturbed every
       arm through its drafter. SASS hashing shows both original edits were surgical in the binary
       (1-4 identical for forced-up, 5-8 identical for forced-down), which is what forced the
@@ -517,20 +495,24 @@ there was omission, not misstatement.
 
       The part that can be done here is done. A record that came out byte-identical shares its
       whole trajectory with its baseline, and fitting `c` on those alone is the same-trajectory
-      comparison. It gives 0.2898 against 0.2904 for `draft-mtp` and 0.2476 against 0.2481 for
-      `draft-dflash`, 0.2 % in both, so divergence does not move the coefficient. `cost_model.py`
+      comparison. It gives 0.2898 against 0.2904 for `draft-mtp` and 0.2551 against 0.2559 for
+      `draft-dflash` (Correction 71 reads its n-max 8 arm as 7), 0.2 % and 0.3 %, so divergence does
+      not move the coefficient. `cost_model.py`
       prints it every run. The threat was real in principle and does not bite here; the replay
       mode would still be needed to say the same about anything measured *after* a fork.
 
 ### D. Re-runs, in dependency order
 
 - [x] **D1** `forced_down2` ran on both hosts and both are **withdrawn**. Its gates failed at
-      widths whose CUDA machine code is byte-identical to the control's, and the cause is now
-      known: its build log begins with a cmake configure and the control's does not. A reconfigure
-      regenerates `flags.make` for every target, all eleven `ggml-base` sources recompiled, and
-      `libggml-base.so` came out different - `.text` and `.rodata`, 8813 bytes, not metadata.
-      Six full rebuilds of the unchanged tree give one hash, the control's. See Correction 8.
-- [x] **D1b** done: the four builds from one configure all produced results --
+      widths whose CUDA machine code is byte-identical to the control's. Correction 8 put that down
+      to a cmake reconfigure: its build log begins with a configure and the control's does not, all
+      eleven `ggml-base` sources recompiled, and `libggml-base.so` came out different - `.text` and
+      `.rodata`, 8813 bytes, not metadata. Six full rebuilds of the unchanged tree give one hash,
+      the control's. Correction 70: control_repeat loaded the reconfigured library and did not
+      change. A likely route, not tested on a GPU, is the width-4 kernel, which forced_down2 edits
+      and every arm runs on the last 4 tokens of its prompt.
+- [x] **D1b** done, then withdrawn (Correction 70: all four runs loaded one build). The four builds
+      from one configure all produced results --
       `phase_warp_v2_control`, `_control2`, `_forced_up` and `_forced_down2`, 150 records each.
       control, forced-up, forced_down2 and a second control, built back to back and run back to
       back. Three build gates stop it before it can produce numbers: no build may reconfigure,

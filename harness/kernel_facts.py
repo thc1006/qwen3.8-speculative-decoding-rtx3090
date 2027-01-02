@@ -100,8 +100,8 @@ def mmvq_facts(tree):
 def backend_binaries(tree):
     """Hash the library that carries the kernels, not the launcher.
 
-    `llama-server` is a 17 KB wrapper that dlopens the backend and is byte-identical across builds
-    whose CUDA code differs. A build check that hashed it reported three matching builds of three
+    `llama-server` is a 17 KB launcher that links the backend and finds it by the RUNPATH its build
+    wrote, and is byte-identical across builds whose CUDA code differs. A build check that hashed it reported three matching builds of three
     different tables.
     """
     out = {}

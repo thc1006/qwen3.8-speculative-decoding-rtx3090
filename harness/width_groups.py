@@ -14,7 +14,7 @@ and Ankk98's original report. If it does not here, the two backends differ on wh
 starts and that matters more than the grouping.
 
 Two arms at the same width but with different drafters must agree, or the width account fails.
-`phase_nmax` runs both at widths 3, 5, 7 and 9, so that control is free.
+`phase_nmax` runs both at widths 3, 5, 7 and 8, so that control is free.
 
 Usage:  python3 harness/width_groups.py results/phase_nmax.json
 """
@@ -96,10 +96,8 @@ def is_intervention_file(d: dict, path: str) -> bool:
 
 
 def width_of(arm: str, meta: dict) -> int | None:
-    ea = (meta or {}).get("extra_args") or []
-    if "--spec-draft-n-max" not in ea:
-        return None
-    return int(ea[ea.index("--spec-draft-n-max") + 1]) + 1
+    n = speclen.n_max_run((meta or {}).get("extra_args"))
+    return None if n is None else n + 1
 
 
 def spec_of(arm: str, meta: dict) -> str:
@@ -210,10 +208,8 @@ def main() -> int:
         # The control asks whether two drafters AT THE SAME WIDTH agree. n_max is what was
         # asked for; the width actually verified is one plus what the drafter proposed, and a
         # drafter that does not fill its budget verifies narrower than its label. On this file
-        # the two drafters match to 0.00 columns at widths 3, 5 and 7 and differ by 0.99 at
-        # width 9, where DFlash2 fills 87 % of n_max and MTP 99 %: 7.94 columns against 8.93,
-        # one inside MMVQ_MAX_BATCH_SIZE and one past it. Their disagreement there is not the
-        # control failing, it is the control never having applied.
+        # the two drafters match to 0.00 columns at widths 3, 5, 7 and 8. DFlash2's n-max 8 ran
+        # at 7 (Correction 71), so width 9 holds MTP alone.
         ea, eb = eff_width.get((w, specs[0])), eff_width.get((w, specs[1]))
         gap = abs(ea - eb) if (ea is not None and eb is not None) else None
         if gap is not None and gap > 0.25:
@@ -323,15 +319,13 @@ def main() -> int:
     print(f"    predicted from the table: {[set(g) for g in predicted]}")
     print(f"    observed:                 {[set(g) for g in observed]}")
     # A control failure at a width the table does not cover cannot withhold a verdict about the
-    # widths it does. It is reported either way, because two drafters disagreeing is a finding in
-    # its own right: at width 9 they share only the verification width and no longer agree, which
-    # is the same MMVQ boundary that shows up in the cost fit and in the throughput.
+    # widths it does. It is reported either way, because two drafters disagreeing at one width is
+    # a finding in its own right.
     failed_testable = [w for w in control_failed if warps_for(w) is not None]
     failed_offpath = [w for w in control_failed if warps_for(w) is None]
     if failed_offpath:
         print(f"    Two drafters disagree at width(s) {set(failed_offpath)}, which are off the MMVQ")
-        print("    path. That does not bear on the widths below, and is itself the boundary showing")
-        print("    up in the control as well as in the cost fit.")
+        print("    path. That does not bear on the widths below.")
     if failed_testable:
         print(f"    VERDICT WITHHELD. Two drafters give different fork positions at width(s) "
               f"{set(failed_testable)}, so fork position is not a function of width alone and the")
@@ -342,18 +336,16 @@ def main() -> int:
         pass
     elif set(map(frozenset, observed)) == set(map(frozenset, predicted)):
         print("    The partition is exactly the warp-count table.")
-        # Consistency, and this file only ever had consistency to offer. The intervention that
-        # was registered to settle it has since run: four builds from one configure, the GENERIC
-        # table edited up at widths 5 to 8 and down at 3 and 4. SASS says the edit reached the
-        # machine code and only there, 92 and 46 mul_mat_vec_q kernels at exactly those
-        # ncols_dst, and Ampere dispatches every quantized type through MMVQ at ne11 1 to 8, so
-        # the edited kernels are the ones that run. The forced builds changed the kernel by up
-        # to 26.68 % of its runtime and changed not one output byte in 150 records each.
-        print("    H8 IS NOT A CAUSAL CLAIM. Forcing the warp count moves this kernel's runtime")
-        print("    by up to 26.7 % and moves no output byte, so it cannot move a fork position,")
-        print("    which is a property of the text. The table coincides with the boundary; it is")
-        print("    not what puts the widths into two groups. See analysis/warp_intervention_v2.txt")
-        print("    and logs/sass_v2_summary.log. Whatever else changes at this width is open.")
+        # Consistency, and this file only ever had consistency to offer. The intervention
+        # registered to settle it does not: the forced-up build, which loaded its own libraries,
+        # changed output at the widths it edits, and the fork positions followed the edit on 3 of
+        # 18 informative prompts (A6000) and 4 of 14 (3090). The forced-down builds are void, and
+        # the later four-build set loaded one build in all four runs (Correction 70).
+        print("    H8 IS NOT A CAUSAL CLAIM. Forcing the warp count changes output at the edited")
+        print("    widths, but the fork positions followed the edit on 3 of 18 informative prompts")
+        print("    (A6000) and 4 of 14 (3090), so whether it puts the widths into two groups is")
+        print("    open. See analysis/warp_intervention.txt, warp_intervention_hostB.txt and")
+        print("    Correction 70.")
     else:
         print("    H8 NOT SUPPORTED. The grouping tracks something other than the warp count,")
         print("    and the mechanism offered in llama.cpp #25618 needs withdrawing there.")

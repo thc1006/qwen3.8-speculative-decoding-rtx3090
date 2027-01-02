@@ -4,16 +4,19 @@
 # Registered in PREREGISTRATION.md Correction 8. The previous forced-down2 was compared against a
 # control built under a different configure: its log begins with a cmake configure and the
 # control's does not, a reconfigure regenerates flags.make for every target, and all eleven
-# ggml-base sources recompiled into a different libggml-base.so. That is enough to make a width-1
-# greedy baseline - no drafter, byte-identical mul_mat_vec_q machine code - come out different,
-# and it is why that direction was withdrawn.
+# ggml-base sources recompiled into a different libggml-base.so. Its width-1 greedy baseline - no
+# drafter, byte-identical mul_mat_vec_q machine code - came out different, and that direction was
+# withdrawn. Correction 8 blamed the reconfigure. Correction 70 does not: control_repeat loaded the
+# reconfigured library and matched control on all 150 records.
 #
 # Four builds, one configure, produced back to back and run back to back:
 #
 #   control       stock                            1-4 -> 4, 5-8 -> 2
 #   forced_up     high widths take the low count   5-8 -> 4
-#   forced_down2  low widths take the high count   3,4 -> 2, with 1,2 left at 4 so the drafter
-#                                                  and the greedy baseline are untouched
+#   forced_down2  low widths take the high count   3,4 -> 2, with 1,2 left at 4 for the drafter's
+#                                                  one-token steps. The baseline also runs width 4,
+#                                                  on the last 4 tokens of each prompt (Correction
+#                                                  70), and the drafter decodes every target batch
 #   control2      stock again, no source change    the guard
 #
 # control2 exists because nothing in the earlier design could have caught what went wrong. Two
@@ -152,6 +155,9 @@ done
 log "  both forced builds differ from control in libggml-cuda, as they must"
 
 restore
+# Correction 70: this is the script as it ran. Each copy of llama-server keeps the build tree's bin
+# directory as its RUNPATH, so without LD_LIBRARY_PATH all four runs below loaded the last build.
+# Before using this again, give each run LD_LIBRARY_PATH="$PWD/warp_v2/$b".
 log "source restored; the four binaries are snapshots and no longer depend on the tree"
 
 # ---------------------------------------------------------------- run all four, back to back

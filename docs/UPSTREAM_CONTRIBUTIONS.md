@@ -111,20 +111,21 @@ MTP at every width from 2 to 9, which is n-max 1 to 8, and H8 was registered in
 predicts on the widths that share the MMVQ path: `{2, 3, 4}` against `{5, 6, 7, 8}`, with width 9
 excluded because it leaves the kernel and the table makes no prediction for it.
 
-The causal test then ran, in a separate clone rather than in this study's own pinned trees: four
-builds from one cmake configure with the GENERIC warp table edited, on the A6000 and replicated
-on a second 3090. Two builds from that configure with no source difference are 150/150
-byte-identical, which is the guard that makes the rest readable. Forcing the count changes this
-kernel's runtime by up to 26.7 % and **moves no output byte**. A mechanism that cannot change the
-text cannot change where two texts diverge, so **the warp count is out as the cause**. The table
-coincides with the boundary; what else changes at that width is open. See
-`analysis/warp_intervention_v2.txt` and `analysis/phase_nmax_width_groups.txt`.
+The causal test then ran, in a separate clone rather than in this study's own pinned trees: builds
+with the GENERIC warp table edited, on the A6000 and on a
+second 3090. Forcing the count at widths 5, 6 and 8 changed the output of 60 and 63 of the 75
+records there and left the rest byte-identical, and the arms' fork positions moved as predicted on
+3 of 18 and 4 of 14 informative prompts, so the cause is unresolved. It changes this kernel's
+runtime by up to 26.7 %. A later four-build set appeared to show that forcing the count moves no
+output byte; all four of its runs loaded one build, and that reading is withdrawn (Correction 70).
+See `analysis/warp_intervention.txt`, `analysis/warp_intervention_hostB.txt` and
+`analysis/phase_nmax_width_groups.txt`.
 
 **Filing discipline for this one:** comment on #25618, where the expertise is. Open by agreeing
 that batched evaluation is not bit-identical and that this is not filed as a bug. Credit `frizikk` with the
 onset on Vulkan and offer this card's width-2 result as a CUDA confirmation of it, not as a
-discovery. Lead with the second boundary, the code pointer, and the intervention result -- which
-refuses the warp table as the cause rather than supporting it. Credit `snick525` for drafter
+discovery. Lead with the second boundary, the code pointer, and the intervention result, which leaves
+open whether the warp table is the cause. Credit `snick525` for drafter
 independence, `Ankk98` for the Vulkan
 root cause, `frizikk` for the operator bisect and `F-Mangini` for the quantisation dependence.
 
@@ -229,7 +230,7 @@ With `speedup = mean_len(w) / (k0 + c(w-1))`, width 8 beats width 5 only when
 
 On the acceptance curve measured here, `mean_len` 2.883 at w=5 and 3.353 at w=8 with k0 = 0.7825,
 that requires **c < 0.0543**. Phase A's two DFlash2 points give `c` = 0.2784, 5.1 times over the
-threshold; the completed ladder gives 0.2481 over widths 3, 5 and 7, 4.6 times over. Either way the
+threshold; the completed ladder gives 0.2559 over widths 3, 5, 7 and 8, 4.7 times over. Either way the
 shallower setting wins here. Phase R2 measures what `c` travels with: over the tested GA102 clock
 ranges the baseline responds mostly to the memory clock and the speculative arms mostly to the SM
 clock. That is consistent with `c` being dominated by arithmetic, and the 5090 sits further along
@@ -286,7 +287,7 @@ worth enabling" is currently answered on throughput alone.
 ## 4. The cost model, as an explanation not a table
 
 `speedup = mean_len / k` with `k(w) = k0 + c*(w-1)` fits to r^2 = 0.9958 for the built-in MTP
-head over widths 2-8 and 0.9947 for the DFlash2 drafter over 3, 5 and 7, on the completed n-max
+head over widths 2-8 and 0.9962 for the DFlash2 drafter over 3, 5, 7 and 8, on the completed n-max
 ladder. It explains *why* deep drafting stops paying, in a form that predicts an optimum rather
 than tabulating one.
 
@@ -297,14 +298,14 @@ DFlash2 on widths 5 and 8 and MTP on 3, 4 and 6, which **share no width at all**
 curved, so the two numbers are chords of disjoint arcs. `cost_model.py` now refuses that
 comparison rather than printing it.
 
-The completed ladder shares widths 3, 5 and 7. Fitted there, `c` is **0.2954** for MTP against
-**0.2481** for DFlash2 and the difference is **-0.0473 [-0.0489, -0.0456]**. The two `k(w)` curves
-differ by a straight line to within 2.4e-4, so whatever curvature they carry is shared and cancels
+The completed ladder shares widths 3, 5, 7 and 8. Fitted there, `c` is **0.3027** for MTP against
+**0.2559** for DFlash2 and the difference is **-0.0468 [-0.0480, -0.0456]**. The two `k(w)` curves
+differ by a straight line to within 1.5e-3, so whatever curvature they carry is shared and cancels
 out of the comparison. Part of the marginal cost moves with the **configuration** -- drafter and
-source tree together, since `draft-dflash` does not exist on master and no arm separates them.
+source tree together, since DFlash2 needs PR #27342, cannot be run on master, and no arm separates them.
 It is not a drafter-specific marginal cost, and `docs/COST_MODEL.md` states the same scope.
 
-`k0` on those same shared widths is **0.8526** against 0.9443. (MTP's fit over its own full
+`k0` on those same shared widths is **0.8298** against 0.9200. (MTP's fit over its own full
 ladder, widths 2 to 8, is `k0` 0.8888 with `c` 0.2904; the two must not be mixed, which is
 the chord problem this section is about -- and mixing them is what the line here used to do,
 quoting `c` from the shared-width fit and `k0` from the full one.) Both sit below 1.0, which is

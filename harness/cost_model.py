@@ -342,10 +342,7 @@ def delta_c_ci(ga: list[dict], on_a: list[int], gb: list[dict], on_b: list[int],
 
 
 def _n_max(meta: dict) -> int | None:
-    args = meta.get("extra_args", [])
-    if "--spec-draft-n-max" in args:
-        return int(args[args.index("--spec-draft-n-max") + 1])
-    return None
+    return speclen.n_max_run(meta.get("extra_args", []))
 
 
 def _spec_type(meta: dict) -> str:
@@ -756,9 +753,8 @@ def report(result: dict) -> None:
         # Those four numbers were 0.2915, 0.2215, 0.9959 and 0.8304 until 2026-09-01, from the
         # fit vintage the completed ladder superseded.
         # The MMVQ side is decided by the width the KERNEL sees, which is bracketed rather than
-        # known. `dflash2-n8` brackets [7.94, 9.00] across a limit of 8: the fit had been calling
-        # it off-path on the nominal 9 while docs/COST_MODEL.md called it on-path on the realised
-        # 7.94, from the same data. Neither is wrong; the data does not decide it.
+        # known. `dflash2-n8` once read as [7.94, 9.00], straddling the limit; it ran n-max 7
+        # (Correction 71), so its width is 8 and inside.
         lo_of: dict[int, float] = {}
         for r in g:
             lo_of.setdefault(r["width"], []).append(r["width_lo"])
@@ -847,8 +843,8 @@ def report(result: dict) -> None:
             half = (ci["c"].hi - ci["c"].lo) / 2.0
             # LACK OF FIT, not a standard error on c. The residual across widths is dominated by
             # curvature in k(w), which is deterministic and largely shared between methods on the
-            # same card -- on phase_nmax the two arms' residuals over widths 3, 5 and 7 are
-            # +0.0209/-0.0418/+0.0209 and +0.0210/-0.0420/+0.0210, the same number twice. Treating
+            # same card -- on phase_nmax the difference of the two arms' curves over widths 3, 5, 7
+            # and 8 is straight to 0.0015, against per-arm residuals of up to 0.05. Treating
             # that as independent noise on each fit and adding it in quadrature inflates the
             # uncertainty on a DIFFERENCE by more than an order of magnitude and biases every
             # comparison toward a null. The difference is compared paired instead, below.
@@ -927,7 +923,7 @@ def report(result: dict) -> None:
 
     # This used to assert that the two coefficients agree, whatever they were. On Phase A they
     # did, 0.2829 against 0.2784, and the shared-slope reading followed. On the completed ladder
-    # they are 0.2904 against 0.2481, so the reading has to be decided by the interval instead.
+    # they are 0.2904 against 0.2559, so the reading has to be decided by the interval instead.
     # With one model this is the two methods. With two models the pairing that answers H6b is the
     # same method on each, so the comparison is chosen rather than assumed to be whatever is left.
     if n_models >= 2:
@@ -961,9 +957,8 @@ def report(result: dict) -> None:
             print("  management. The two methods share every one of those except the drafter.")
         # RESTRICT BOTH FITS TO THE WIDTHS THEY SHARE. k(w) is curved, so a slope over widths
         # 3 to 7 and a slope over 2 to 8 are chords of different arcs and are not estimates of
-        # the same quantity. On phase_nmax matching the ranges moves the difference from -0.0424
-        # to -0.0473, 11.6 % larger. That was called "a sixth" here and in three other places; a
-        # sixth is 16.7 % and overstates the move by nearly half, so the percentage is used now.
+        # the same quantity. On phase_nmax matching the ranges moves the difference from -0.0345
+        # to -0.0468, 36 % larger.
         shared = sorted(set(oa) & set(ob))
         d = delta_c_ci(ga, shared, gb, shared) if len(shared) >= 2 else None
         if d is None:
@@ -1067,9 +1062,8 @@ def report(result: dict) -> None:
         e["acc"] = e["accepted"] / e["drafted"] if e["drafted"] else None
         e["speedup"] = statistics.fmean(e["sp"])
         # Effective verification width, one plus what the drafter actually proposed. `n_max` is
-        # what was asked for. Two arms at the same n_max can verify at different widths -- on
-        # phase_nmax DFlash2 fills 87 % of an n_max of 8 and MTP fills 99 %, so they run at 7.94
-        # and 8.93 columns, one inside MMVQ_MAX_BATCH_SIZE and one past it.
+        # what was asked for, and a drafter that does not fill its budget verifies narrower than
+        # it.
         e["width_eff"] = statistics.fmean(e["dpf"]) + 1 if e.get("dpf") else None
 
     TOL = 0.02      # 2 acceptance points; the pairs this finds are inside 0.1

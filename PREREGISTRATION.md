@@ -6089,3 +6089,87 @@ beside it as `think_recorded`; the file's `repairs` field says why, and the file
 as `results/phase_v.pre_repair.json`. No measured value changed. Both deposited versions, v1.0.0 and
 v1.0.4, hold the file as measured. `vllm_server.chat()` now takes `think` as a required argument and
 sends it; that has been tested on the request body, not against a running vLLM server.
+
+## Correction 70, 2027-01-01: the four-build warp intervention ran one build
+
+`scripts/warp/run_warp_v2_hostc.sh` built control, forced_up, forced_down2 and control2 in one
+source tree, copied each build's `llama-server` and shared libraries to `warp_v2/<build>/`, and ran
+the four after all of them were built. llama.cpp's build writes the build tree's `bin` directory
+into its binaries as an absolute RUNPATH (checked with `readelf -d` on local llama.cpp builds), the
+script set no `LD_LIBRARY_PATH`, and the tree then held the last build, control2. All four runs
+loaded control2's libraries: stock, four times.
+
+The records agree. Every one of the 150 outputs of each forced run matches control's byte for byte,
+as control2's do. `analysis/warp_intervention_v2.txt` failed both forced builds' effect gate and
+said the edited table row never reached the kernel. The SASS comparison showed the edit in the
+copied files, and that was read as refuting the gate.
+
+Withdrawn, all from the four-build set:
+
+- that forcing the warp count moves no output byte, and so is not why the fork positions group;
+- that control and control2 agreeing on every output shows the build is deterministic;
+- the end-to-end speed comparison, and with it that the edited kernel is at most about 4 % of decode
+  time.
+
+What stands:
+
+- The kernel timings. `test-backend-ops perf` was run with each build's files in turn and moves
+  only at the widths that build edits: forced_up costs 13.6 % at width 5 and 26.7 % at width 8.
+- The first set, on the A6000 and on a 3090 (`logs/warp_run.log`, `logs/warp_hostb_chain.log`),
+  whose forced_up runs loaded their own build: it left the baseline and widths 3 and 4
+  byte-identical to control and changed the output of 60 (A6000) and 63 (3090) of the 75 records at
+  widths 5, 6 and 8, the widths it edits. On the 3090 each build was run before the next was built.
+  On the A6000 all three were built first (`logs/warp_builds.log`) and run afterwards by a script
+  that is not committed, so how each run got its libraries is not recorded. The registered
+  prediction, that those widths would take the {3,4} fork position, held on 3 of 18 informative
+  prompts and on 4 of 14, and was registered as
+  unresolved (`analysis/warp_intervention.txt`, `analysis/warp_intervention_hostB.txt`). That set
+  had no second stock build; the unedited widths staying identical is what separates the table
+  from the rebuild.
+
+The same path reaches one more run. `control_repeat` on the A6000 (captured 07:28) started
+`warp/control/llama-server` with no `LD_LIBRARY_PATH` after the forced_down2 chain had restored the
+stock source and rebuilt the tree (07:15), so by the same RUNPATH it loaded that rebuild: the stock
+table in a tree that had been reconfigured. It matched control on all 150 records, width 1
+included. Two statements rested on it. The "same binary" run twice (Correction 8,
+`analysis/control_determinism.txt`) was two builds of the stock table that gave the same output.
+And the reconfigured `libggml-base`, which Correction 8 gives as what changed forced_down2's
+width-1 output, changed nothing in control_repeat's.
+
+What changed forced_down2's width-1 output has a likely route, not tested on a GPU. For a context
+checkpoint, llama-server at c060ca9 processes the last 4 prompt tokens as a batch of their own
+when the model needs checkpoints (`tools/server/server-context.cpp`). This model does: every
+request with progress lines in `results/server_logs`, on the model these runs used, ends its last
+progress line 4 tokens short of the prompt total. So every arm, the baseline included, also runs
+the width-4 kernel on its prompt, which forced_down and forced_down2 edit and forced_up does not.
+Correction 7, Correction 8 and `analysis/control_determinism.txt` read a width-1 request as running
+width-1 code only. forced_down and forced_down2 stay withdrawn.
+
+So the warp count does change the output at the widths it is edited for, and whether it decides
+where the arms diverge is open. The deposited v1.0.0 and v1.0.4 carry the four-build reading. The
+comment posted on llama.cpp #25618 on 2026-08-26 reports the four-build null and needs the same
+correction.
+
+## Correction 71, 2027-01-01: DFlash2's n-max 8 arm ran at 7
+
+The DFlash2 drafter's trained block holds 8 tokens, and `draft-dflash` drafts at most 7 with it.
+Asked for n-max 8, the server cut it to 7 and said so in every pass
+(`results/server_logs/pass0*_dflash2-n8.log`, "requested draft size (n_max=8, n_min=0) exceeds the
+trained block size 8 -- clamping to 7"). The arm's 75 records repeat Phase A's `dflash2-n7` records
+on the same prompts and passes, output, drafted and accepted counts alike. The results keep the
+requested 8, and every analyser read it.
+
+`harness/speclen.n_max_run` now gives 7 to the analysers, and `harness/server.py` stops an arm
+whose server logs a cut of the requested size to anything other than what the analysers would read.
+What changes:
+
+- DFlash2's ladder has widths 3, 5, 7 and 8, not 3, 5, 7 and 9. Its fit over them gives
+  c = 0.2559 (0.2481 over 3, 5 and 7), and the difference from MTP on the widths both cover
+  becomes -0.0468 [-0.0480, -0.0456] on 3, 5, 7 and 8 (-0.0473 on 3, 5 and 7).
+- Withdrawn: that DFlash2 left the MMVQ kernel at its n-max 8, sat 6.7 % below its line there, or
+  verified at [7.94, 9.00] columns. It verified 8 columns, 7.94 of them filled.
+- New: at width 8 the two drafters now share a width, and they agree on the fork position for 25 of
+  25 prompts, as at widths 3, 5 and 7.
+
+The arm's name keeps the requested value, and its speed and output figures are unchanged: they
+were always an n-max 7 configuration.

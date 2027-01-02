@@ -20,8 +20,8 @@ mtp-n5           draft-mtp        6   75   2.3041  0.0109   2.283-2.328
 mtp-n6           draft-mtp        7   75   2.6459  0.0121   2.621-2.678
 dflash2-n6       draft-dflash     7   75   2.4537  0.0135   2.419-2.485
 mtp-n7           draft-mtp        8   75   2.9684  0.0147   2.939-2.999
+dflash2-n8       draft-dflash     8   75   2.7323  0.0159   2.699-2.773
 mtp-n8           draft-mtp        9   75   2.3788  0.0146   2.356-2.423
-dflash2-n8       draft-dflash     9   75   2.7323  0.0159   2.699-2.773
 
 --- TEST 1: is the overhead charged to REJECTION? ---
     Model a rejection-proportional cost r (decode-steps per rejected draft token):
@@ -45,8 +45,8 @@ mtp-n5              5  0.173-0.720   4.96   0.47  0.074       -0.00 [-0.01, +0.0
 mtp-n6              6  0.146-0.703   5.94   0.47  0.173       -0.00 [-0.01, +0.00]  no rejection cost detected (interval contains zero)
 dflash2-n6          6  0.113-0.791   5.95   0.54  0.149       -0.00 [-0.01, +0.00]  no rejection cost detected (interval contains zero)
 mtp-n7              7  0.125-0.644   6.93   0.59  0.106       -0.00 [-0.01, +0.00]  no rejection cost detected (interval contains zero)
+dflash2-n8          7  0.096-0.695   6.94   0.61  0.225       -0.01 [-0.01, -0.00]  clears zero by only 0.18 half-widths - inside the known undercoverage; would be -0.9% of k
 mtp-n8              8  0.125-0.599   7.92   0.55  0.612       -0.01 [-0.01, -0.01]  k FALLS with rejection - not a rollback account
-dflash2-n8          8  0.096-0.695   6.94   0.61  0.225       -0.01 [-0.01, -0.00]  clears zero by only 0.18 half-widths - inside the known undercoverage; would be -0.9% of k
 
   Largest upper 95 % limit on r, over the 12 arm(s) where the model applies: +0.04818
   decode-steps per rejected draft token (mtp-n1). The bound is an upper confidence
@@ -70,20 +70,18 @@ dflash2-n8          8  0.096-0.695   6.94   0.61  0.225       -0.01 [-0.01, -0.0
     fitting k = k0 + c*(w-1). `c` is the marginal cost of one more verified
     position in serial-decode-step equivalents, over the whole cycle rather than
     attributed to any one component; see the note under the fits.
-  draft-dflash   MMVQ widths [3, 5, 7]  ->  k0=0.9443  c=0.2481  r2=0.9947
-                     width(s) [9] bracket ACROSS the MMVQ limit of 8 (w=9 spans [7.94, 9.00]), so which kernel they took is not decided by this data. They are treated as off-path here, which is the assumption the fit has always made.
-                     k0 0.9418 to 0.9469   c 0.2473 to 0.2488   nominal 95 %, 25 prompts resampled within class
-                     k(w=1) extrapolates to 0.9443, BELOW the floor of 1.0: the line implies a cycle cheaper than a plain decode step at zero draft depth, which no configuration can be.
-                     so k(w) is concave here and the FIRST extra position costs more than c. Refit with k(1) pinned at the floor: k0=0.9833  c=0.2397  r2=0.9969  (3.4 % change in c)
+  draft-dflash   MMVQ widths [3, 5, 7, 8]  ->  k0=0.9200  c=0.2559  r2=0.9962
+                     k0 0.9174 to 0.9225   c 0.2552 to 0.2567   nominal 95 %, 25 prompts resampled within class
+                     k(w=1) extrapolates to 0.9200, BELOW the floor of 1.0: the line implies a cycle cheaper than a plain decode step at zero draft depth, which no configuration can be.
+                     so k(w) is concave here and the FIRST extra position costs more than c. Refit with k(1) pinned at the floor: k0=0.9712  c=0.2466  r2=0.9970  (3.6 % change in c)
                      under 5 % and r2 still above 0.97, so the line describes the measured widths well. What it does not support is reading k0 as a fixed overhead, on this method or any other.
-                     lack of fit across widths: residual se on the slope 0.0181 (3 widths, 1 dof), against the prompt bootstrap's half-width 0.0008
-                     the line is a 23.6x poorer description of these widths than prompt-to-prompt scatter alone would suggest, so `c` is a chord over the widths fitted and not a constant marginal cost.
-                     baseline    41.6 tok/s -> one decode step 24.058 ms; k0 = 22.719 ms, c = 5.969 ms per extra position  [5.950, 5.986]
-      w= 3  k=1.4614  fit=1.4405  resid=+0.0209
-      w= 5  k=1.8949  fit=1.9367  resid=-0.0418
-      w= 7  k=2.4537  fit=2.4328  resid=+0.0209
-      w= 9  k=2.7323  OFF THE MMVQ PATH (> 8); the MMVQ line would predict 2.9290, so it sits -6.7 %
-            excluded from the fit: it is a different kernel, not a residual
+                     lack of fit across widths: residual se on the slope 0.0112 (4 widths, 2 dof), against the prompt bootstrap's half-width 0.0008
+                     the line is a 14.6x poorer description of these widths than prompt-to-prompt scatter alone would suggest, so `c` is a chord over the widths fitted and not a constant marginal cost.
+                     baseline    41.6 tok/s -> one decode step 24.058 ms; k0 = 22.132 ms, c = 6.157 ms per extra position  [6.138, 6.175]
+      w= 3  k=1.4614  fit=1.4318  resid=+0.0296
+      w= 5  k=1.8949  fit=1.9436  resid=-0.0487
+      w= 7  k=2.4537  fit=2.4555  resid=-0.0017
+      w= 8  k=2.7323  fit=2.7114  resid=+0.0209
   draft-mtp      MMVQ widths [2, 3, 4, 5, 6, 7, 8]  ->  k0=0.8888  c=0.2904  r2=0.9958
                      k0 0.8853 to 0.8924   c 0.2896 to 0.2913   nominal 95 %, 25 prompts resampled within class
                      k(w=1) extrapolates to 0.8888, BELOW the floor of 1.0: the line implies a cycle cheaper than a plain decode step at zero draft depth, which no configuration can be.
@@ -103,7 +101,7 @@ dflash2-n8          8  0.096-0.695   6.94   0.61  0.225       -0.01 [-0.01, -0.0
             excluded from the fit: it is a different kernel, not a residual
 
 --- the same fit on requests that never diverged from their baseline ---
-  draft-dflash   c on all  225 = 0.2481   c on the  48 that never diverged = 0.2476   -0.2 %
+  draft-dflash   c on all  300 = 0.2559   c on the  63 that never diverged = 0.2551   -0.3 %
   draft-mtp      c on all  525 = 0.2904   c on the 114 that never diverged = 0.2898   -0.2 %
 
   Two methods with independent drafters, fitted separately. What `k` measures is
@@ -111,9 +109,9 @@ dflash2-n8          8  0.096-0.695   6.94   0.61  0.225       -0.01 [-0.01, -0.0
   sampling, launch and synchronisation, output extraction and any per-step state
   management. The two methods share every one of those except the drafter.
 
-  c(draft-dflash) - c(draft-mtp) = -0.0473  [-0.0489, -0.0456]   nominal 95 %, 25 shared prompts, paired on them, both fitted on the shared widths [3, 5, 7]
-  Shape check on the DIFFERENCE across widths [3, 5, 7]: residuals -0.00012 +0.00024 -0.00012, se(slope) 0.00010 on 1 dof.
-  The two k(w) curves differ by a straight line to within 0.00024, so whatever curvature they carry is shared and cancels. The slope of that difference is 456 standard errors from zero, against a 95 % point of 12.71, so it is not curvature.
+  c(draft-dflash) - c(draft-mtp) = -0.0468  [-0.0480, -0.0456]   nominal 95 %, 25 shared prompts, paired on them, both fitted on the shared widths [3, 5, 7, 8]
+  Shape check on the DIFFERENCE across widths [3, 5, 7, 8]: residuals +0.00042 -0.00019 -0.00153 +0.00130, se(slope) 0.00038 on 2 dof.
+  The two k(w) curves differ by a straight line to within 0.00153, so whatever curvature they carry is shared and cancels. The slope of that difference is 123 standard errors from zero, against a 95 % point of 4.30, so it is not curvature.
   VERDICT: the marginal costs differ. `k` is the whole speculative cycle and the two configurations share all of it except what is named at the head of this section, so part of the marginal cost moves with that.
 
   Separating the components needs per-context CUDA-event timing, a replay that
@@ -130,15 +128,15 @@ dflash2-n8          8  0.096-0.695   6.94   0.61  0.225       -0.01 [-0.01, -0.0
   mtp-n6 (draft-mtp, n-max 6) acceptance 31.6 %  ->  1.194x
   acceptance differs by 1.4 points, throughput by 12 points of baseline.
   effective width 6.95 against 6.94 columns
-  dflash2-n8 (draft-dflash, n-max 8) acceptance 26.6 %  ->  1.226x
+  dflash2-n8 (draft-dflash, n-max 7) acceptance 26.6 %  ->  1.226x
   mtp-n7 (draft-mtp, n-max 7) acceptance 27.6 %  ->  1.091x
   acceptance differs by 1.1 points, throughput by 13 points of baseline.
   effective width 7.94 against 7.93 columns
-  dflash2-n8 (draft-dflash, n-max 8) acceptance 26.6 %  ->  1.226x
+  dflash2-n8 (draft-dflash, n-max 7) acceptance 26.6 %  ->  1.226x
   mtp-n8 (draft-mtp, n-max 8) acceptance 24.8 %  ->  1.391x
   acceptance differs by 1.8 points, throughput by 16 points of baseline.
   effective width 7.94 against 8.92 columns  -- CONFOUNDED: more than a quarter column apart, and they straddle the MMVQ limit of 8, so this pair separates on verification shape as well as on the drafter.
-  The confound runs AGAINST the gap: the faster arm is also the one verifying 0.98 more columns -- about 0.26 decode-steps per cycle at the fitted c. Correcting for it widens the gap; it cannot explain it.
+  The confound runs AGAINST the gap: the faster arm is also the one verifying 0.98 more columns -- about 0.27 decode-steps per cycle at the fitted c. Correcting for it widens the gap; it cannot explain it.
 
 --- implied optimum ---
     mean_len saturates with depth while k grows linearly, so speedup = mean_len/k has
@@ -149,9 +147,9 @@ dflash2-n8          8  0.096-0.695   6.94   0.61  0.225       -0.01 [-0.01, -0.0
     ladder that peaks at n-max 2 on both targets, and nothing would have caught it.
     These are best TESTED points. Whether a peak clears noise is analyze.py's paired
     intervals, not this table.
-  draft-dflash   n2=1.537x  n4=1.521x  n6=1.315x  n8=1.226x
+  draft-dflash   n2=1.537x  n4=1.521x  n6=1.315x  n7=1.226x
                  -> best tested n-max = 2   (falls monotonically)
-                 -> smoothing k through the fit over MMVQ widths [3, 5, 7] puts the peak at n-max 2 (preserves it; same mean_len, so not independent evidence)
+                 -> smoothing k through the fit over MMVQ widths [3, 5, 7, 8] puts the peak at n-max 2 (preserves it; same mean_len, so not independent evidence)
   draft-mtp      n1=1.450x  n2=1.588x  n3=1.524x  n4=1.450x  n5=1.322x  n6=1.194x  n7=1.091x  n8=1.391x
                  -> best tested n-max = 2   (interior maximum at n-max 2)
                  -> smoothing k through the fit over MMVQ widths [2, 3, 4, 5, 6, 7, 8] puts the peak at n-max 2 (preserves it; same mean_len, so not independent evidence)

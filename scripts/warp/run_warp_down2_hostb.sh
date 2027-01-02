@@ -10,13 +10,16 @@
 #
 # This one splits the row and leaves widths 1 and 2 alone:
 #
-#     case 1, 2      -> 4     unchanged, so the drafter and the greedy baseline are untouched
+#     case 1, 2      -> 4     unchanged, so the drafter's one-token steps are untouched
 #     case 3, 4      -> 2     the intervention
 #     case 5, 6, 7, 8 -> 2    unchanged
 #
 # The registered prediction is the same as before: widths 3 and 4 adopt the {5,6,8} fork
 # positions if the warp count is what puts the widths into two groups. The registered baseline
-# control is now applicable, and widths 5, 6 and 8 must come back byte-identical to the control.
+# control was expected to apply now, and widths 5, 6 and 8 to come back byte-identical to the
+# control. Correction 70: the baseline also runs width 4, on the last 4 tokens of each prompt, so
+# this build edits it too. The MTP drafter decodes every target batch as well, widths 3 and 4
+# among them.
 set -u
 cd "$HOME/qwen38-remote" || exit 1
 SRC="src/llama.cpp"

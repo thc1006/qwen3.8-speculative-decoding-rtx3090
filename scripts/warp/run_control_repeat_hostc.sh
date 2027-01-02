@@ -7,7 +7,8 @@
 # prompts, which is either a build effect this study cannot yet name or run-to-run
 # nondeterminism, and those two have opposite consequences for everything above.
 #
-# No rebuild: warp/control is the binary the first run used.
+# No rebuild. By its RUNPATH, warp/control/llama-server loads the libraries in the tree it was built
+# in, which by then held the stock source rebuilt after forced_down2 (Correction 70).
 set -u
 cd "$HOME/qwen38-a6000" || exit 1
 OUT="results/phase_warp_control_repeat.json"
