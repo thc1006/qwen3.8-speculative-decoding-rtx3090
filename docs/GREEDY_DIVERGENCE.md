@@ -59,7 +59,7 @@ Two things qualify that, and both were found by this repo looking for them.
 
 **The intervention has not settled whether the warp count is the cause.** Three builds of the same
 revision, differing only in that table, were pre-registered with their outcomes written down first,
-on the A6000 and on a 3090, each run loading its own build. The forced-up build passes
+on the A6000 and on a 3090. The forced-up build passes
 every validity gate on both: the greedy baseline is byte-identical across builds on 25 of 25
 prompts, the widths it did not touch are identical on 50 of 50, the widths it did touch differ on
 60 of 75 (A6000) and 63 of 75 (3090), and disassembly of the A6000 builds confirms the edit changed

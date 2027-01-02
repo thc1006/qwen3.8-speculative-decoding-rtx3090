@@ -112,7 +112,7 @@ predicts on the widths that share the MMVQ path: `{2, 3, 4}` against `{5, 6, 7, 
 excluded because it leaves the kernel and the table makes no prediction for it.
 
 The causal test then ran, in a separate clone rather than in this study's own pinned trees: builds
-with the GENERIC warp table edited, each run loading its own build, on the A6000 and on a
+with the GENERIC warp table edited, on the A6000 and on a
 second 3090. Forcing the count at widths 5, 6 and 8 changed the output of 60 and 63 of the 75
 records there and left the rest byte-identical, and the arms' fork positions moved as predicted on
 3 of 18 and 4 of 14 informative prompts, so the cause is unresolved. It changes this kernel's
