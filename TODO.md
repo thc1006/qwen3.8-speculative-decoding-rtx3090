@@ -53,8 +53,8 @@ second-host addendum in `PREREGISTRATION.md`.
 - [x] **RH2 cross-host replication** (host B) - done. `phase_a_hostB.json`, 175 records: partition
       clean 25/25, groups differ on 14, fork positions identical to host A on all 25 prompts.
 - [x] **Forced-warp replication** (host B) - complete; it reproduced the A6000's pattern,
-  including a failure attributed at the time to a cmake reconfigure, which Correction 70 leaves
-  unexplained. - the same builds on the second 3090.
+  including a failure attributed at the time to a cmake reconfigure; Correction 70 gives a likely
+  route instead, not tested on a GPU. - the same builds on the second 3090.
       control done, forced-up running, then the original forced-down and then forced_down2. The
       A6000 result is one device and the two 3090s agree on fork positions where the A6000 does
       not, so this separates a property of the table from one of that card.
@@ -62,10 +62,11 @@ second-host addendum in `PREREGISTRATION.md`.
       per build. **Withdrawn 2027-01-01 (Correction 70):** all four runs loaded the last build,
       stock, through the absolute RUNPATH, so its end-to-end readings compare stock with stock. The
       output and speed conclusions drawn from it are withdrawn, among them that the edited kernel is
-      at most about 4 % of decode time. The intervention that loaded its own builds changed output at
-      the widths it edits and left its cause question open.
+      at most about 4 % of decode time. The forced-up build that loaded its own libraries changed
+      output at the widths it edits and left open whether the warp count causes the grouping.
 
-      The build gates hold on the files. `libggml-base` is identical across the four
+      The build gates checked the copied files, not what the runs loaded. On those files
+      `libggml-base` is identical across the four
       (67f70901eb8c485f), control and control2 are byte-identical in `libggml-cuda` with 0 of 6202
       kernels differing in SASS, forced_up differs from control in 92 of 6202, all 92
       `mul_mat_vec_q` at template ints {5,6,7,8} with 23 quant types each, and forced_down2 in 46,
@@ -503,13 +504,13 @@ there was omission, not misstatement.
 ### D. Re-runs, in dependency order
 
 - [x] **D1** `forced_down2` ran on both hosts and both are **withdrawn**. Its gates failed at
-      widths whose CUDA machine code is byte-identical to the control's, and the cause is now
-      known: its build log begins with a cmake configure and the control's does not. A reconfigure
-      regenerates `flags.make` for every target, all eleven `ggml-base` sources recompiled, and
-      `libggml-base.so` came out different - `.text` and `.rodata`, 8813 bytes, not metadata.
-      Six full rebuilds of the unchanged tree give one hash, the control's. See Correction 8.
-      Correction 70: control_repeat loaded that reconfigured library and did not change, so what
-      changed forced_down2's width-1 output is not established.
+      widths whose CUDA machine code is byte-identical to the control's. Correction 8 put that down
+      to a cmake reconfigure: its build log begins with a configure and the control's does not, all
+      eleven `ggml-base` sources recompiled, and `libggml-base.so` came out different - `.text` and
+      `.rodata`, 8813 bytes, not metadata. Six full rebuilds of the unchanged tree give one hash,
+      the control's. Correction 70: control_repeat loaded the reconfigured library and did not
+      change. A likely route, not tested on a GPU, is the width-4 kernel, which forced_down2 edits
+      and every arm runs on the last 4 tokens of its prompt.
 - [x] **D1b** done, then withdrawn (Correction 70: all four runs loaded one build). The four builds
       from one configure all produced results --
       `phase_warp_v2_control`, `_control2`, `_forced_up` and `_forced_down2`, 150 records each.

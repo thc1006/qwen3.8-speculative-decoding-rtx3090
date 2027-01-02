@@ -257,9 +257,10 @@ The first-divergence signatures form stable groups by effective verification wid
 drafter, **{3,4} and {5,6,8} at both caps**. Widths are grouped only on prompts where both actually
 diverged: at 400 that was 19-20 of 25 prompts per pair, at 1600 it is 23 of 25 for widths 3 and 4
 and all 25 for the rest, so the larger budget leaves the same partition resting on more evidence.
-Whether the tested `calc_nwarps` change causes the grouping is open: the builds that ran with their
-own libraries changed output at the edited widths but moved the fork positions as predicted on few
-prompts, and the four-build set that appeared to rule it out loaded one build (Correction 70).
+Whether the tested `calc_nwarps` change causes the grouping is open: the forced-up build, run with
+its own libraries, changed output at the widths it edits but moved the fork positions as predicted on
+few prompts, the forced-down builds are void, and the four-build set that appeared to rule it out
+loaded one build (Correction 70).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="analysis/plot_width_partition_dark.png">

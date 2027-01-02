@@ -45,8 +45,9 @@ say every script resolved its own root, and used one of the eight as the example
 
 ## Forced-warp intervention — `warp/`
 
-The intervention is finished (four builds from one configure, three hosts). These are kept
-because the result files name them, not because anything is expected to run them again.
+The intervention is finished, on an A6000 and a 3090; the four-build set ran on the A6000 alone and
+loaded one build (Correction 70). These are kept because the result files name them, not because
+anything is expected to run them again.
 `run_warp_v2_hostc.sh` and `run_control_repeat_hostc.sh` set no `LD_LIBRARY_PATH`, so their
 binaries load whatever the build tree holds (Correction 70): a repeat needs it set per build.
 

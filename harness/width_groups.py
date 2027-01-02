@@ -319,15 +319,13 @@ def main() -> int:
     print(f"    predicted from the table: {[set(g) for g in predicted]}")
     print(f"    observed:                 {[set(g) for g in observed]}")
     # A control failure at a width the table does not cover cannot withhold a verdict about the
-    # widths it does. It is reported either way, because two drafters disagreeing is a finding in
-    # its own right: at width 9 they share only the verification width and no longer agree, which
-    # is the same MMVQ boundary that shows up in the cost fit and in the throughput.
+    # widths it does. It is reported either way, because two drafters disagreeing at one width is
+    # a finding in its own right.
     failed_testable = [w for w in control_failed if warps_for(w) is not None]
     failed_offpath = [w for w in control_failed if warps_for(w) is None]
     if failed_offpath:
         print(f"    Two drafters disagree at width(s) {set(failed_offpath)}, which are off the MMVQ")
-        print("    path. That does not bear on the widths below, and is itself the boundary showing")
-        print("    up in the control as well as in the cost fit.")
+        print("    path. That does not bear on the widths below.")
     if failed_testable:
         print(f"    VERDICT WITHHELD. Two drafters give different fork positions at width(s) "
               f"{set(failed_testable)}, so fork position is not a function of width alone and the")
@@ -339,10 +337,10 @@ def main() -> int:
     elif set(map(frozenset, observed)) == set(map(frozenset, predicted)):
         print("    The partition is exactly the warp-count table.")
         # Consistency, and this file only ever had consistency to offer. The intervention
-        # registered to settle it does not: the forced builds that loaded their own libraries
-        # changed output at the widths they edit, and the fork positions
-        # followed the edit on 3 of 18 informative prompts (A6000) and 4 of 14 (3090). The later
-        # four-build set loaded one build in all four runs (Correction 70).
+        # registered to settle it does not: the forced-up build, which loaded its own libraries,
+        # changed output at the widths it edits, and the fork positions followed the edit on 3 of
+        # 18 informative prompts (A6000) and 4 of 14 (3090). The forced-down builds are void, and
+        # the later four-build set loaded one build in all four runs (Correction 70).
         print("    H8 IS NOT A CAUSAL CLAIM. Forcing the warp count changes output at the edited")
         print("    widths, but the fork positions followed the edit on 3 of 18 informative prompts")
         print("    (A6000) and 4 of 14 (3090), so whether it puts the widths into two groups is")

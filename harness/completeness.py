@@ -3,8 +3,9 @@
 
 Written after a table in the README was filled from `phase_nmax.json` while the run was still
 appending to it. The file had 1025 of 1050 records, the missing 25 were one baseline arm's third
-pass, and the DFlash2 coefficient it produced was 0.2479 against the finished file's 0.2481. Small
-enough to survive review and wrong.
+pass, and the DFlash2 coefficient it produced was 0.2479 against the finished file's 0.2481 (a fit
+over widths 3, 5 and 7; Correction 71 adds width 8 and gives 0.2559). Small enough to survive
+review and wrong.
 
 The design block a run writes carries the passes and the prompt count, and the arm list is
 declared beside it, so the expected count can be reconstructed from the file itself without

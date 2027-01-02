@@ -721,15 +721,15 @@ class TestAlgebraicInvariants(unittest.TestCase):
     def test_the_partition_is_not_reported_as_causal(self):
         """The forced-warp intervention has run and does not settle the cause.
 
-        The partition matches calc_nwarps exactly. The forced builds that loaded their own
-        libraries changed output at the edited widths but the fork positions followed the edit on
-        3 of 18 and 4 of 14 informative prompts; the four-build set that moved no byte loaded one
-        build in all four runs (Correction 70).
+        The partition matches calc_nwarps exactly. The forced-up build, which loaded its own
+        libraries, changed output at the widths it edits, but the fork positions followed the edit
+        on 3 of 18 and 4 of 14 informative prompts; the forced-down builds are void, and the
+        four-build set that moved no byte loaded one build in all four runs (Correction 70).
         """
         import width_groups as W
         code = inspect.getsource(W)
         self.assertNotIn("H8 SUPPORTED. The partition is exactly the warp-count table.", code,
-                         "that sentence asserts a cause the intervention refuted")
+                         "that sentence asserts a cause the intervention does not establish")
         self.assertIn("H8 IS NOT A CAUSAL CLAIM", code)
         self.assertNotIn("moves no output byte", code, "that was the four-build set, which loaded one build")
         self.assertIn("Correction 70", code, "the verdict should point at the record of it")
@@ -4283,6 +4283,8 @@ class AClampedDraftSizeIsNotTheOneAskedFor(unittest.TestCase):
         self.assertEqual(speclen.n_max_run(["--spec-type", "draft-mtp", "--spec-draft-n-max", "8"]), 8)
         self.assertEqual(speclen.n_max_run(asked[:3] + ["4", "-md", self.MD]), 4)
         self.assertIsNone(speclen.n_max_run([]))
+        # the limit of 7 is this drafter's; another is read as asked, and server.py stops it if cut
+        self.assertEqual(speclen.n_max_run(asked[:5] + ["models/x/Other-DFlash2-Q4_K_M.gguf"]), 8)
 
     def test_the_server_log_line_stops_the_arm(self):
         import server

@@ -74,10 +74,12 @@ def is_exact(rec):
     return bool((rec.get("timings") or {}).get("draft_n_verif_steps"))
 
 
-# The DFlash2 drafter's trained block holds 8 tokens, and the server cuts an n-max above 7 to 7,
-# saying so in its log: "requested draft size (n_max=8, n_min=0) exceeds the trained block size 8
-# -- clamping to 7" (results/server_logs/pass0*_dflash2-n8.log). The records keep the requested
-# value, so the analysers read the one that ran through here. Correction 71.
+# This study's DFlash2 drafter has a trained block of 8 tokens, and the server cuts an n-max above 7
+# to 7, saying so in its log: "requested draft size (n_max=8, n_min=0) exceeds the trained block
+# size 8 -- clamping to 7" (results/server_logs/pass0*_dflash2-n8.log). The records keep the
+# requested value, so the analysers read the one that ran through here. Correction 71. Any other
+# drafter is read as requested, and harness/server.py stops its arm if the server logs a cut.
+DFLASH2_DRAFTER = "Qwen3.8-27B-DFlash2"
 DFLASH2_MAX_N = 7
 
 
@@ -88,4 +90,4 @@ def n_max_run(extra_args) -> int | None:
         return None
     n = int(args[args.index("--spec-draft-n-max") + 1])
     drafter = args[args.index("-md") + 1] if "-md" in args else ""
-    return min(n, DFLASH2_MAX_N) if "DFlash2" in drafter else n
+    return min(n, DFLASH2_MAX_N) if DFLASH2_DRAFTER in drafter else n

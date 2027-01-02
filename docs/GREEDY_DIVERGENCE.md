@@ -58,15 +58,15 @@ Two things qualify that, and both were found by this repo looking for them.
 ## The warp-count intervention
 
 **The intervention has not settled whether the warp count is the cause.** Three builds of the same
-revision, differing only in that table, were pre-registered with their outcomes written down first,
-on the A6000 and on a 3090. The forced-up build passes
-every validity gate on both: the greedy baseline is byte-identical across builds on 25 of 25
+revision, differing only in that table, were pre-registered with their outcomes written down before
+they ran on the A6000; a run on a 3090 was added after the registration. The forced-up build passes
+every validity gate on both cards: the greedy baseline is byte-identical across builds on 25 of 25
 prompts, the widths it did not touch are identical on 50 of 50, the widths it did touch differ on
 60 of 75 (A6000) and 63 of 75 (3090), and disassembly of the A6000 builds confirms the edit changed
 exactly the kernels it should and no others. But the registered prediction, that widths 5, 6 and 8 adopt the `{3,4}`
 fork positions, held on only **3** of 18 informative prompts on the A6000 and 4 of 14 on the 3090.
 
-The forced-down direction is void on both attempts. The first table row included width 1, and a
+The forced-down direction is void on both attempts. The first attempt's table row included width 1, and a
 drafter decodes one token at a time, so it perturbed every arm through its drafter. The second,
 forced_down2, left widths 1 and 2 alone and still changed the width-1 baseline; it is withdrawn
 (Corrections 8 and 70).

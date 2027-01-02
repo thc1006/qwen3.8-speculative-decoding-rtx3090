@@ -92,7 +92,7 @@ than printed.
 
 **The curvature is shared, so most of it cancels.** Over widths 3, 5, 7 and 8 the two arms'
 residuals are `+0.0296, -0.0487, -0.0017, +0.0209` for DFlash2 and `+0.0292, -0.0485, -0.0002,
-+0.0196` for MTP. Treating them as independent noise on each fit and adding in quadrature inflates
++0.0196` for MTP. Treating them as independent noise on each fit and adding them in quadrature inflates
 the bound on a *difference*. Take the difference first: the two `k(w)` curves differ by a straight
 line to within 1.5e-3, and the slope of that difference is 123 standard errors from zero against a
 two-sided 95 % point of 4.30 at two degrees of freedom.

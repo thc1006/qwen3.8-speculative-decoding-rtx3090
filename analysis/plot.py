@@ -651,10 +651,10 @@ def fig_width_partition(result):
                f"block is weaker than 100 % agreement on where output forks. The groups differ on "
                f"{differ} of {len(prompts)} prompts. The blocks span both drafters, so drafter "
                f"identity does not predict the grouping while width does. Whether the warp count "
-               f"is the cause is open: forced builds that loaded their own libraries changed output at the "
-               f"edited widths but moved the fork positions as predicted on 3 of 18 informative prompts on "
-               f"an A6000 and 4 of 14 on a 3090, and the later "
-               f"four-build set loaded one build (Correction 70). Pass 1; "
+               f"is the cause is open: the forced-up build, which loaded its own libraries, changed output "
+               f"at the widths it edits but moved the fork positions as predicted on 3 of 18 informative "
+               f"prompts on an A6000 and 4 of 14 on a 3090. The forced-down builds are void, and the "
+               f"later four-build set loaded one build (Correction 70). Pass 1; "
                f"identical in all five. w is the kernel's ncols_dst.")
 
 
